@@ -34,16 +34,12 @@ function welcome(){
  anim(text.querySelector('g'),[{opacity:1},{opacity:0}],340,1710,'ease-in')
  anim(text,[{transform:'none'},{transform:'translateY(210%) scale(.22)'}],510,1570,glide).effect.updateTiming({fill:'forwards'})
  const lift=anim(sig,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+logo.width/box.width+')'}],1320,1970,'cubic-bezier(.52,0,.22,1)')
- anim(bg,[
-  {clipPath:'inset(0 0 0% 0)',opacity:1},
-  {offset:.38,clipPath:'inset(0 0 59% 0)',opacity:1},
-  {offset:.74,clipPath:'inset(0 0 84% 0)',opacity:1},
-  {clipPath:'inset(0 0 100% 0)',opacity:0}
- ],1380,1920,'linear')
- anim(mark,[{filter:'brightness(0) invert(1) sepia(.22)'},{filter:'brightness(0)'}],260,2880)
+ // Feather the wine layer across the full viewport, independently of the logo.
+ anim(bg,[{maskPosition:'50% 0%',opacity:1},{maskPosition:'50% 100%',opacity:0}],1390,1910,'cubic-bezier(.35,0,.42,1)')
+ anim(mark,[{filter:'brightness(0) invert(1) sepia(.22)'},{filter:'brightness(0)'}],215,2520)
  anim(brand,[{opacity:0},{opacity:1}],100,3230)
  anim($('scene'),[{transform:'translateY(3%) scale(1.06)'},{transform:'none'}],1390,1930,'ease-out')
- app.querySelectorAll('nav,footer').forEach(el=>anim(el,[{opacity:0},{opacity:1}],450,2780))
+ app.querySelectorAll('nav,footer,header > :not(#brand)').forEach(el=>anim(el,[{opacity:0},{opacity:1}],450,2780))
  function cue(){
   if(id!==run||intro.hidden)return
   if((lift.currentTime||0)<1930){requestAnimationFrame(cue);return}

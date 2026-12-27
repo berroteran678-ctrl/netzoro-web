@@ -9,3 +9,9 @@
 #intro .ink:after{content:'';position:absolute;inset:0;mask:url(logo.png) center/contain no-repeat;-webkit-mask:url(logo.png) center/contain no-repeat;background:linear-gradient(110deg,transparent 34%,#eab09d 44%,white 51%,transparent 60%) 100% 50% / 320% 100%}
 #intro .ink.glow:after{animation:glint 1.04s .94s both}
 @keyframes glint{from{background-position:100% 50%}to{background-position:0% 50%}}
+#intro .silk{
+ -webkit-mask-image:linear-gradient(to bottom,#000 34%,rgba(0,0,0,.84) 48%,rgba(0,0,0,.32) 71%,transparent 94%);
+ mask-image:linear-gradient(to bottom,#000 34%,rgba(0,0,0,.84) 48%,rgba(0,0,0,.32) 71%,transparent 94%);
+ -webkit-mask-size:100% 300%;mask-size:100% 300%;
+ -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+}
