@@ -90,3 +90,44 @@
 #app:not(.inspect) #scene{touch-action:pinch-zoom}
 @media(min-aspect-ratio:4/5){#editorial .screen{mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}}
 #app.inspect .screen{transition:none}#app.inspect #frames:has(video:not([hidden])) .still{visibility:hidden}#poses{min-width:158px}
+
+/* Keep the runway and fitting room on the same stage. */
+#app{--ride:cubic-bezier(.42,0,.12,1);--shift:max(-23.5vw,-200px)}
+#app #scene{touch-action:manipulation}
+#app.inspect footer{display:block;pointer-events:none}
+#app.inspect nav{padding-block:4px 8px;transform:translateY(28px)}
+#app #product{transition:opacity .28s,transform .5s var(--ride)}
+#app.inspect #product{opacity:0;transform:translateY(18px)}
+#app nav button{width:50px;height:50px;touch-action:manipulation;background:#fffaf32e}
+#app nav button:active{transform:scale(.94)}
+#app #scene #editorial #frames{
+ visibility:visible;left:0;height:min(96cqh,137cqw);opacity:0;
+ transform-origin:center;transform:translateX(0);transition:transform .84s var(--ride),opacity .24s .07s
+}
+#app.inspect #scene #editorial #frames{
+ opacity:1;transform:translateX(var(--shift)) scale(.88);
+ transition:transform .84s var(--ride),opacity .27s .14s
+}
+#app #editorial .screen{
+ transform-origin:center;transition:transform .84s var(--ride),opacity .34s .18s;
+}
+#app.inspect #editorial .screen{
+ transform:translateX(var(--shift)) scale(.88);opacity:0;
+ transition:transform .84s var(--ride),opacity .29s .14s
+}
+#app #drawer{
+ translate:65% -50%;transform:scale(.96);transform-origin:right center;
+ transition:translate .84s var(--ride),transform .84s var(--ride),opacity .36s,visibility 0s .84s
+}
+#app.inspect #drawer{
+ translate:0 -50%;transform:none;visibility:visible;opacity:1;
+ transition:translate .84s var(--ride),transform .84s var(--ride),opacity .46s .09s
+}
+#app #drawer>*{transform:translateY(9px);opacity:0;transition:opacity .23s,transform .45s}
+#app.inspect #drawer>*{transform:none;opacity:1;transition-delay:.26s}
+#app.inspect #drawer #sizes{transition-delay:.32s}
+#app.inspect #drawer :is(#sizeNote,#summary){transition-delay:.38s}
+#sizes{grid-template-columns:repeat(3,minmax(0,1fr))}
+#sizes button{min-width:0}
+@media(max-width:375px){#drawer #summary{font-size:12px;padding-inline:4px}#app nav button{width:46px;height:46px}}
+@media(prefers-reduced-motion:reduce){#app #scene #editorial #frames,#app #editorial .screen,#app #drawer,#app #drawer>*,#app #product,#app nav{transition:none}}

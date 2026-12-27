@@ -74,15 +74,34 @@ function player(){
 const media=player(),detailMovie=player()
 panel.append(media);filmFrames.append(detailMovie)
 let playing=null,queued=0,serial=0
+let detailToken=0
 function showDetailFilm(open){
- detailMovie.pause();detailMovie.hidden=true
- if(!open)return
- detailMovie.src=rootFor(active)+'walk.mp4?v=24'
- detailMovie.onplaying=()=>{if($('app').classList.contains('inspect'))detailMovie.hidden=false}
- detailMovie.play().catch(()=>{})
+ const id=++detailToken
+ detailMovie.pause()
+ detailMovie.onplaying=detailMovie.onloadedmetadata=null
+ if(!open){
+  setTimeout(()=>{if(id===detailToken)detailMovie.hidden=true},reduce?0:620)
+  return
+ }
+ detailMovie.hidden=true
+ if(reduce)return
+ const j=active
+ detailMovie.onloadedmetadata=()=>{
+  if(id!==detailToken)return
+  detailMovie.currentTime=[1.72,1.50,0.05][j]
+  setTimeout(()=>{
+   if(id===detailToken)detailMovie.play().catch(()=>{})
+  },510)
+ }
+ detailMovie.onplaying=()=>{
+  if(id!==detailToken||!$('app').classList.contains('inspect'))return
+  detailMovie.hidden=false
+  detailMovie.animate([{opacity:0},{opacity:1}],140)
+ }
+ detailMovie.src=rootFor(j)+'walk.mp4?v=24'
 }
 function runwayHint(){
- $('poses').querySelector('small').textContent='Desliza para cambiar'
+ $('poses').querySelector('small').textContent='Usa las flechas'
 }
 function resting(){
  stills.forEach((img,i)=>img.hidden=i!==active)

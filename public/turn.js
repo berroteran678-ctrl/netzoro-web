@@ -29,43 +29,33 @@ function displayStage(){
 
 }
 
-function beginTurn(e){
- if(!e.isPrimary||$('drawer').contains(e.target))return
- scene.setPointerCapture(e.pointerId)
- turn={id:e.pointerId,x:e.clientX,y:e.clientY}
-}
-function dragTurn(e){
- if(turn?.id!==e.pointerId||playing||$('app').classList.contains('inspect'))return
- const dx=turn.x-e.clientX
- if(Math.abs(dx)<7&&!turn.dir)return
- turn.dir=Math.sign(dx)||1
- turn.progress=Math.min(.29,Math.abs(dx)/scene.clientWidth*.52)
- previewStep(active,mod(active+turn.dir),turn.progress)
-}
-function finishTurn(e){
- if(turn?.id!==e.pointerId)return
- const {x,y,dir,progress}=turn,dx=x-e.clientX
- turn=null
- if(e.type!=='pointerup'||Math.abs(dx)<Math.abs(y-e.clientY)){if(!playing)clearStep();return}
- if(Math.abs(dx)>=24){
-  toggleFit(false)
-  go(target+Math.sign(dx),dir===Math.sign(dx)?progress:0)
+// A drag never starts a transition. Only a short tap on the central look opens it.
+let tap=null
+scene.addEventListener('pointerdown',e=>{
+ tap=null
+ if(!e.isPrimary||e.button!==0||$('drawer').contains(e.target)||playing)return
+ tap={x:e.clientX,y:e.clientY,id:e.pointerId}
+})
+scene.addEventListener('pointercancel',()=>{tap=null})
+scene.addEventListener('pointermove',e=>{
+ if(tap&&Math.hypot(e.clientX-tap.x,e.clientY-tap.y)>9)tap=null
+})
+scene.addEventListener('pointerup',e=>{
+ const t=tap;tap=null
+ if(!t||t.id!==e.pointerId||playing||$('drawer').contains(e.target)||Math.hypot(e.clientX-t.x,e.clientY-t.y)>9)return
+ const r=scene.getBoundingClientRect()
+ if($('app').classList.contains('inspect')){
+  if(e.clientX<r.left+r.width/2)toggleFit(false)
   return
  }
- if(!playing)clearStep()
- if(Math.abs(dx)>=7)return
- const rect=scene.getBoundingClientRect(),u=(x-rect.left)/rect.width
- const side=Math.min(.28,scene.clientHeight*.28/rect.width)
- if(!$('app').classList.contains('inspect')&&Math.abs(u-.5)>side)go(target+(u<.5?-1:1))
- else detail()
-}
-scene.addEventListener('pointerdown',beginTurn,true)
-scene.addEventListener('pointermove',dragTurn,true)
-for(const evt of ['pointerup','pointercancel','lostpointercapture'])scene.addEventListener(evt,finishTurn,true)
+ if(Math.abs(t.x-r.left-r.width/2)<=Math.min(r.width*.25,r.height*.19))detail()
+})
 paintAngle(0)
 
 function toggleFit(open){
  $('app').classList.toggle('inspect',open)
+ $('product').inert=open
+ if(open)$('drawer').scrollTop=0
  showDetailFilm(open)
  runwayHint()
  $('drawer').inert=!open
