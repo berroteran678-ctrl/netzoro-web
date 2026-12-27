@@ -2,59 +2,36 @@ const filmFrames=$('frames')
 stage.classList.add('outfit')
 let run=0
 const clamp01=x=>Math.min(1,Math.max(0,x))
-async function welcome(){
+function welcome(){
  finishWalk()
- const id=++run,app=$('app'),movie=$('premiere'),mark=$('wordmark')
+ const id=++run,app=$('app'),brand=$('brand'),mark=$('wordmark')
+ const bg=intro.querySelector('.silk'),sig=intro.querySelector('.signature'),text=sig.querySelector('svg'),ink=mark.parentNode
  intro.getAnimations({subtree:true}).forEach(a=>a.cancel())
+ ink.classList.remove('glow')
  intro.hidden=false;app.inert=true
  const end=()=>{
   if(id!==run||intro.hidden)return
-  intro.hidden=true;app.inert=false;movie.pause()
+  intro.hidden=true;app.inert=false
   if(!reduce&&active===1&&!sheet.open)go(target-1)
  }
- const anim=(el,frames,duration,delay=0,easing='cubic-bezier(.22,.72,.25,1)')=>el.animate(frames,{duration,delay,easing,fill:'both'})
- const film=intro.querySelector('.film'),credit=intro.querySelector('.credit')
- const fallback=intro.querySelector('.shot img')
- fallback.src=outfits[1];movie.style.opacity=0
- await Promise.race([Promise.allSettled([fallback.decode(),mark.decode()]),new Promise(r=>setTimeout(r,1500))])
- if(id!==run)return
- if(reduce){anim(intro,[{opacity:1},{opacity:0}],190,1700);setTimeout(end,1900);return}
- movie.style.opacity=0;movie.muted=true;movie.currentTime=0
- movie.onplaying=()=>{if(id===run&&!intro.hidden && performance.now()-start<350)movie.style.opacity=1}
- movie.play().catch(()=>{})
- const start=performance.now()
- anim(film,[{clipPath:'inset(0 48%)'},{clipPath:'inset(0 0%)'}],560)
-
- intro.querySelectorAll('.cut img').forEach((im,i)=>anim(im,[{transform:'scale(1.24) translateY('+(i?6:-6)+'%)'},{transform:'scale(1.05) translateY(0)'}],2650))
- anim(mark,[{clipPath:'inset(0 0 100%)',transform:'translateY(30px)'},{clipPath:'inset(0 0 0%)',transform:'translateY(0px)'}],560,95)
- const greeting=intro.querySelector('i')
- anim(greeting,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'},{offset:.86,opacity:1},{opacity:0}],2750,200)
- anim(credit.querySelector('b'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],3000,0,'linear')
- anim(credit,[{opacity:1},{opacity:0}],260,2780)
- function frame(now){
-  if(id!==run||intro.hidden)return
-  const elapsed=now-start
-  const look=elapsed<1000?0:elapsed<2000?1:2
-  if(look!==frame.look){
-   frame.look=look;$('ticker').textContent='0'+(look+1)+' / 03'
-   if(look){
-    anim(intro.querySelector('.flash'),[{opacity:.44},{opacity:0}],200)
-    fallback.src=outfits[look===1?2:0]
-   }
-   if(movie.style.opacity==='0')anim(fallback,[{opacity:.7},{opacity:1}],180)
-  }
-  if(elapsed<3000){requestAnimationFrame(frame);return}
-  const logo=$('brand').querySelector('img').getBoundingClientRect(),box=mark.parentNode.getBoundingClientRect()
-  const dx=logo.left+logo.width/2-box.left-box.width/2,dy=logo.top+logo.height/2-box.top-box.height/2
-  anim(mark.parentNode,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+logo.width/box.width+')'}],670,0,'cubic-bezier(.7,0,.19,1)')
-  if(!matchMedia('(max-aspect-ratio:4/5)').matches)anim(mark,[{filter:'brightness(0) invert(1)'},{filter:'brightness(0) invert(0)'}],290,280)
-  anim(film,[{clipPath:'inset(0 0%)',opacity:1},{clipPath:'inset(0 50%)',opacity:.4}],650,0,'cubic-bezier(.65,0,.23,1)')
-  anim($('brand'),[{opacity:0},{opacity:1}],110,590)
-  anim($('scene'),[{transform:'scale(1.12)'},{transform:'scale(1)'}],690)
-  setTimeout(end,690)
- }
- requestAnimationFrame(frame)
- setTimeout(end,4050)
+ const anim=(el,frames,duration,delay=0,easing='cubic-bezier(.2,.73,.21,1)')=>el.animate(frames,{duration,delay,easing,fill:'both'})
+ if(reduce){anim(intro,[{opacity:1},{opacity:0}],320,1350);setTimeout(end,1680);return}
+ const box=sig.getBoundingClientRect(),logo=brand.querySelector('img').getBoundingClientRect()
+ const dx=logo.left+logo.width/2-box.left-box.width/2,dy=logo.top+logo.height/2-box.top-box.height/2
+ const glide='cubic-bezier(.67,0,.18,1)'
+ ink.classList.add('glow')
+ anim(bg.firstChild,[{transform:'translateX(-21%) rotate(-27deg)'},{transform:'translateX(21%) rotate(-17deg)'}],3100,0,'ease-in-out')
+ text.querySelectorAll('path').forEach((p,i)=>anim(p,[{opacity:0,transform:'translateY(-340px)'},{opacity:1,transform:'none'}],490,55+i*38))
+ anim(text,[{transform:'translateY(105%) scale(1.35)'},{transform:'none'}],730,430,glide)
+ anim(ink,[{clipPath:'inset(0 50%)',transform:'scale(1.22)'},{clipPath:'inset(0 0%)',transform:'none'}],780,680,glide)
+ anim(text.querySelector('g'),[{opacity:1},{opacity:0}],340,1710,'ease-in')
+ anim(text,[{transform:'none'},{transform:'translateY(210%) scale(.22)'}],510,1570,glide).effect.updateTiming({fill:'forwards'})
+ anim(sig,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+logo.width/box.width+')'}],950,2050,glide)
+ anim(bg,[{clipPath:'inset(0 0 0% 0)'},{clipPath:'inset(0 0 100% 0)'}],990,2010,glide)
+ anim(mark,[{filter:'brightness(0) invert(1) sepia(.22)'},{filter:'brightness(0)'}],240,2670)
+ anim(brand,[{opacity:0},{opacity:1}],90,2930)
+ anim($('scene'),[{transform:'translateY(6%) scale(1.08)'},{transform:'none'}],1000,2110,glide)
+ setTimeout(end,3030)
 }
 const panel=document.createElement('div')
 panel.className='screen'
