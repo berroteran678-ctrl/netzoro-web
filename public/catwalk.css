@@ -131,3 +131,4 @@
 #sizes button{min-width:0}
 @media(max-width:375px){#drawer #summary{font-size:12px;padding-inline:4px}#app nav button{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){#app #scene #editorial #frames,#app #editorial .screen,#app #drawer,#app #drawer>*,#app #product,#app nav{transition:none}}
+#app #editorial #frames img.motion{display:block;z-index:10;opacity:1;object-fit:contain;mask-image:linear-gradient(transparent,#000 5%,#000 96%,transparent)}

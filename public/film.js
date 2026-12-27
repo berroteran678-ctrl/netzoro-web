@@ -72,16 +72,17 @@ function player(){
  return v
 }
 const media=player(),detailMovie=player()
-panel.append(media);filmFrames.append(detailMovie)
+panel.append(media)
 let playing=null,queued=0,serial=0
 let detailToken=0
 function showDetailFilm(open){
  const id=++detailToken
- detailMovie.pause()
- detailMovie.onplaying=detailMovie.onerror=null
- const reset=()=>{
+ function reset(){
   if(id!==detailToken)return
-  detailMovie.hidden=true
+  detailMovie.pause()
+  detailMovie.onplaying=null
+  detailMovie.remove()
+  filmFrames.querySelector('.motion')?.remove()
   filmFrames.classList.remove('hasFilm')
  }
  if(!open){
@@ -89,19 +90,27 @@ function showDetailFilm(open){
   return
  }
  reset()
- if(reduce)return
- // Start inline during the user's tap. Keep the still until playback begins.
- detailMovie.hidden=false
- detailMovie.style.opacity='0'
- detailMovie.muted=true
- detailMovie.onplaying=()=>{
-  if(id!==detailToken||!$('app').classList.contains('inspect'))return
-  detailMovie.style.opacity='1'
+ const root=rootFor(active)
+ // Each explicit selection starts an independent animated image inside the sheet.
+ const motion=new Image()
+ motion.className='motion'
+ motion.alt=looks[active].name
+ motion.fetchPriority='high'
+ motion.onload=()=>{
+  if(id!==detailToken)return
+  filmFrames.append(motion)
   filmFrames.classList.add('hasFilm')
  }
- detailMovie.onerror=reset
- detailMovie.src=rootFor(active)+'walk.mp4?v=24'
- detailMovie.play().catch(reset)
+ motion.onerror=()=>{
+  if(id!==detailToken)return
+  detailMovie.hidden=false
+  detailMovie.loop=true
+  filmFrames.append(detailMovie)
+  detailMovie.onplaying=()=>{if(id===detailToken)filmFrames.classList.add('hasFilm')}
+  detailMovie.src=root+'walk.mp4?v=24'
+  detailMovie.play().catch(reset)
+ }
+ motion.src=root+'motion.webp?v=32'
 }
 function runwayHint(){
  $('poses').querySelector('small').textContent='Usa las flechas'
