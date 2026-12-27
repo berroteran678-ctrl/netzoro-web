@@ -94,7 +94,7 @@ function cinema(pos,intro,ending,quiet){
    pic.style.transform=quiet?'none':'scale('+(1.04+.14*k+.16*(1-amount))+') translateX('+((j%2?1:-1)*(k-.5)*5)+'%)';
   }
   const txt=stories[j];
-  txt.style.visibility=alpha>.01?'visible':'hidden';
+  txt.style.visibility=amount>0&&alpha>.01?'visible':'hidden';
   txt.style.opacity=quiet?Number(j===choice):alpha;
   txt.style.transform=quiet?'none':'translateY('+((1-a-b)*50)+'px)';
   if(change){txt.inert=j!==choice;cards[j].setAttribute('aria-pressed',j===choice)}

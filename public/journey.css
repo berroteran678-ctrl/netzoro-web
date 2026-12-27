@@ -183,3 +183,5 @@ html.premiere header{visibility:hidden}
 #gallery section{height:calc(100dvh - 106px)}
 .story p{max-width:85ch}
 }
+main,#flight,#scenery{overflow:clip}
+#gallery[inert] .story article{visibility:hidden!important}
