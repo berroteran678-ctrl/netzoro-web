@@ -9,7 +9,7 @@ const bases=photos.map((p,i)=>{
  const base=p.firstElementChild
  return looks.map((look,j)=>{
   const img=j?new Image():base
-  img.src=rootFor(j)+['front','side','back'][i]+'.webp';if(j)base.after(img)
+  img.src=rootFor(j)+(look.id==='cocoa'&&i===0?'entry':['front','side','back'][i])+'.webp';if(j)base.after(img)
   img.alt=i?'':look.name
   img.hidden=!!j
   return img
