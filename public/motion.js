@@ -157,7 +157,7 @@ button.onclick=()=>{if(!play){motionRequested=true;dirty=true;if(scrollY>=total-
 for(const name of ['wheel','touchstart','keydown','pointerdown'])addEventListener(name,e=>{if(play&&!button.contains(e.target))toggle(false)},{passive:true})
 document.querySelectorAll('header a').forEach(link=>link.onclick=e=>{
  e.preventDefault();toggle(false);showMenu(false);
- let i=links.indexOf(link);move(i<0?0:route[i].start+route[i].hold*.35)
+ let i=links.indexOf(link);move(i<0?0:i===route.length-1?total:route[i].start+route[i].hold*.35)
 })
 function seek(e){let r=track.getBoundingClientRect();move(total*sat((e.clientX-r.x)/r.width))}
 track.onpointerdown=e=>{toggle(false);track.setPointerCapture(e.pointerId);seek(e)}

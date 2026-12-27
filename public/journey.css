@@ -103,3 +103,4 @@ header button{font-size:12px;padding:10px}
 #contacto{padding-top:0;text-align:left}#contacto h2{margin:0;font-size:34px}
 }
 @media(max-width:420px) and (max-height:590px){.projects{flex-direction:column}#gallery section{min-height:490px}}
+#studio img{opacity:1} @media(max-width:370px){.plans h3{font-size:18px}.plans strong{font-size:21px}}
