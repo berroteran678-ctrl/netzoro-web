@@ -12,7 +12,7 @@
  }
  function arrive(){
   function glide(el,frames,duration,delay=0){
-   animations.push(el.animate(frames,{duration:duration/1.94,delay:delay/1.94,easing:'cubic-bezier(.18,.76,.18,1)',fill:'both'}))
+   animations.push(el.animate(frames,{duration,delay,easing:'cubic-bezier(.18,.76,.18,1)',fill:'both'}))
   }
   glide($('#rod'),[{translate:'0 -14%',opacity:0},{translate:'0 0',opacity:1}],470);
   racks.forEach(({cv},i)=>{
@@ -23,44 +23,20 @@
  }
  async function start(){
   const id=++runId;
-
+  clearTimeout(window.introGuard);
+  window.introGuard=setTimeout(finish,4300);
   if(!dialog.open)dialog.showModal();
   cover.style.clipPath='none';cover.style.opacity=1;
-  letters.forEach(el=>{el.style.opacity=1;el.style.transform='none'});
+  letters.forEach(el=>el.style.opacity=0);
   stack.forEach(el=>el.style.opacity=0);
   meter.style.opacity=1;meter.textContent='000';
-  await Promise.race([Promise.allSettled(cast.map(el=>el.decode())),new Promise(resolve=>setTimeout(resolve,250))]);
-  if(document.hidden)await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));
+  await Promise.race([Promise.allSettled(cast.map(el=>el.decode())),new Promise(resolve=>setTimeout(resolve,350))]);
   if(id!==runId||!dialog.open)return;
-
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){
-   const stills=cast.slice(0,3).filter(el=>el.naturalWidth);
-   const begin=performance.now();
-   function fade(time){
-    if(id!==runId)return;
-    const t=(time-begin)/1450;
-    meter.textContent=String(Math.floor(100*clamp(t))).padStart(3,'0');
-    stills.forEach((el,i)=>{
-     el.parentNode.style.opacity=clamp((t*3-i)*4);
-     el.parentNode.style.transform='none';
-    });
-    cover.style.opacity=1-clamp((t-1)*5);
-    if(t>=1.2)return finish();
-    raf=requestAnimationFrame(fade);
-   }
-   window.introGuard=setTimeout(finish,4200);
-   raf=requestAnimationFrame(fade);
-   return;
-  }
-  letters.forEach(el=>el.style.opacity=0);
-  await new Promise(requestAnimationFrame);
-  if(id!==runId||!dialog.open)return;
-  window.introGuard=setTimeout(finish,5200);
   const begin=performance.now();
   let entered=false,last=-1;
   function frame(time){
    if(id!==runId)return;
-   const t=Math.max(0,time-begin)*1.94;
+   const t=Math.max(0,time-begin);
    const u=clamp(t/2150),progress=u<.5?4*u**3:1-(-2*u+2)**3/2;
    const count=Math.floor(100*progress);
    if(count!==last){meter.textContent=String(count).padStart(3,'0');last=count}
@@ -78,7 +54,7 @@
     card.style.transform='rotate('+angle+'deg) scale('+(.83+i*.021-.12*(1-f)-g*.14)+')';
    });
    if(t>=2710){
-    if(!entered){entered=true;arrive()}
+    if(!entered){arrive();entered=true}
     const pts=['0% 0%','100% 0%'];
     for(let j=6;j>=0;j--){
      const z=clamp((t-2710-(6-j)*27)/380),h=(100*(1-z*z*(3-2*z)))+'%';
@@ -93,5 +69,5 @@
  }
  dialog.oncancel=e=>e.preventDefault();
  replay.onclick=()=>{window.scrollTo({top:0,behavior:'instant'});start()};
- if(dialog.open)start();
+ if(dialog.open)start();else clearTimeout(window.introGuard)
 })();
