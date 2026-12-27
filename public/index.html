@@ -1,0 +1,83 @@
+<!doctype html><html lang=es><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#090909"><meta name="robots" content="noindex"><title>NETZORO · Estudio digital</title>
+<meta name="description" content="NETZORO, estudio digital en Margarita, Venezuela. Explora nuestros catálogos interactivos, experiencias 3D y software a medida."><link rel="icon" href="mark.png"><style>
+*{box-sizing:border-box}body{margin:0;background:#070707;color:#fafafa;font:15px Arial,sans-serif;height:460vh;overscroll-behavior:none;scrollbar-width:none}html{scrollbar-width:none}::-webkit-scrollbar{display:none}
+main{position:fixed;inset:0;overflow:hidden;background:radial-gradient(ellipse at 50% 61%,#25130b 0%,#110f0e 36%,#080808 65%,#040404)}
+#floor{position:absolute;bottom:-12%;width:100%;height:41%;background:radial-gradient(ellipse 29% 7% at 50% 27%,#ff701735,transparent),radial-gradient(ellipse 50% 28% at 50% 26%,#7c350f4a,transparent),linear-gradient(transparent,#080808 62%)}
+#floor:after{content:'';position:absolute;inset:0;background:url(grain.png);mask-image:radial-gradient(ellipse 60% 32% at 50% 30%,black,transparent);opacity:.23;transform:scaleY(.55);transform-origin:50% 27%;mix-blend-mode:screen}
+canvas{position:absolute;top:-2%;width:100%;height:100%;touch-action:pan-y}
+header,footer{position:absolute;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between}header{top:6%}header img{width:clamp(118px,12vw,182px);filter:brightness(1.55);mix-blend-mode:screen}button{cursor:pointer;color:inherit;background:transparent;border:1px solid #ffffff42;border-radius:40px;padding:12px 19px;display:flex;align-items:center;gap:11px;font:500 14px Arial;transition:.25s}button:hover{background:#ffffff12;border-color:#ff792c}i{display:block;width:0;height:0;border-left:10px solid #ff731e;border-top:6px solid transparent;border-bottom:6px solid transparent}button.on i{width:10px;height:12px;border:solid #ff731e;border-width:0 3px}
+footer{bottom:max(5.5%,env(safe-area-inset-bottom));gap:4%}#hint{display:flex;align-items:center;gap:12px;white-space:nowrap;font-size:15px;color:#e6e3de}.mouse{height:28px;width:18px;border:1.5px solid #eee;border-radius:12px;display:flex;justify-content:center;padding-top:5px}.mouse:before{content:'';width:3px;height:6px;border-radius:3px;background:#ff741e;animation:down 1.8s infinite}@keyframes down{70%,100%{transform:translateY(8px);opacity:0}}
+#track{flex:1;height:25px;position:relative;cursor:pointer;display:flex;align-items:center;touch-action:none}#track:before{content:'';background:#ffffff38;width:100%;height:1px}#line{position:absolute;background:#ff7218;height:2px;left:0}#line:after{content:'';position:absolute;right:-2px;top:-5px;height:12px;width:3px;background:#ff741d;box-shadow:0 0 14px #ff761a}output{font:14px monospace;color:#ff8038;min-width:4ch;text-align:right}
+@media(max-width:650px){header,footer{left:6%;right:6%}button{padding:10px 14px;font-size:13px}#hint{font-size:14px;gap:8px}#floor{bottom:-3%}footer{flex-wrap:wrap;row-gap:12px}#hint{width:100%;justify-content:center;margin-bottom:12px}.mouse{display:none}}
+#gallery{position:absolute;inset:0;opacity:0;transform-origin:50% 48%;will-change:transform,opacity}
+#gallery h1{font-size:clamp(36px,6vw,96px);line-height:1;margin:0;font-weight:500;letter-spacing:-.065em}
+h1 span{color:#ff7727}
+section{position:absolute;inset:17% 5% 15%;display:flex;flex-direction:column;gap:4vh}
+.projects{display:flex;gap:1.3vw;flex:1;min-height:0}
+.projects button{flex:1;position:relative;display:block;overflow:hidden;text-align:left;border-radius:5px;border:0;padding:0;min-width:0;transition:flex .7s cubic-bezier(.2,.7,.2,1)}
+.projects img,.projects button:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform 1s,opacity .6s}
+.projects button:first-child img{object-position:66% center}
+.projects button:after{content:"";background:linear-gradient(transparent 28%,#0002 45%,#000e)}
+.projects button:hover img{transform:scale(1.06)}
+.projects div{position:absolute;bottom:6%;left:7%;right:7%;z-index:1}
+.projects strong{display:block;font-weight:500;font-size:clamp(21px,2.45vw,50px);letter-spacing:-.045em;line-height:1.05}
+.projects small{display:block;margin-bottom:10px;letter-spacing:.09em;font-size:12px;text-transform:uppercase}
+.projects b{position:absolute;z-index:1;right:16px;top:16px;width:38px;height:38px;border-radius:50%;background:#1119;border:1px solid #fff7;display:grid;place-items:center;font:24px Arial;transition:.4s}
+.projects p{margin:0;max-height:0;overflow:hidden;opacity:0;font:16px/1.4 Arial;max-width:470px;transition:.5s}
+.projects button[aria-expanded=true]{flex:3.2}
+.projects button[aria-expanded=true] b{transform:rotate(45deg);background:#dd5300}
+.projects button[aria-expanded=true] p{max-height:170px;opacity:1;margin-top:12px}
+.projects:has([aria-expanded=true]) button[aria-expanded=false] div{opacity:0}
+.projects:has([aria-expanded=true]) button[aria-expanded=false] img{opacity:.62}
+canvas{pointer-events:none}#hint{min-width:204px}
+@media(max-width:760px){section{inset:14% 6% 16%;gap:2.5vh}.projects{flex-direction:column;gap:1.3vh}.projects button{min-height:0}.projects div{bottom:12%;left:5%;right:15%}.projects small{margin-bottom:4px;font-size:11px}.projects b{right:10px;top:10px;width:30px;height:30px}.projects button:after{background:linear-gradient(10deg,#000e,#0001 85%)}.projects button[aria-expanded=true]{flex:3}.projects button[aria-expanded=true] div{right:5%}.projects p{font-size:14px}}
+@media(max-height:550px){header{top:3%}section{inset:16% 5% 15%;gap:2vh}#gallery h1{font-size:28px}.projects{flex-direction:row}.projects b{top:5px;right:5px;width:26px;height:26px}.projects strong{font-size:17px}.projects small{font-size:10px}.projects p{font-size:13px}footer{bottom:3%}#hint{display:none}}
+body{height:auto;background:#090909}html{scroll-padding-top:80px}#intro{height:400svh}main{position:sticky;top:0;height:100svh}
+header{position:fixed;top:0;left:0;right:0;z-index:5;padding:24px 5%;background:linear-gradient(#080808ee,transparent)}
+nav{display:flex;gap:clamp(18px,3vw,52px)}a{color:inherit;text-decoration:none}nav a:hover,nav a.active,a:hover{color:#ff8138}#menu{display:none}
+#studio{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 7%;opacity:0;transform-origin:50% 48%;background:radial-gradient(ellipse at 85% 47%,#27130655,transparent 60%)}
+#studio article{width:54%;z-index:1}#studio img{width:36%;mix-blend-mode:screen;transform:perspective(900px) rotateY(-22deg) rotateZ(8deg);filter:drop-shadow(0 15px 32px #ff630025)}
+.tag{font:500 13px/1.4 Arial;letter-spacing:.15em;color:#ff823d;text-transform:uppercase;margin-bottom:24px}
+h1,h2,h3,p{margin:0}#studio h1,h2{font:500 clamp(50px,6.6vw,120px)/.98 Arial;letter-spacing:-.065em}em{font-style:normal;color:#ff7221}
+p.copy,details p,.plans p{font:400 clamp(16px,1.35vw,22px)/1.48 Arial;color:#c6c4c2;max-width:57ch;margin-top:1.25em}
+#gallery,.block{position:relative;inset:auto;opacity:1;padding:8vw 5%;border-top:1px solid #333;background:#090909}
+#gallery section{position:static;height:76svh;min-height:490px}#gallery h2{font-size:clamp(44px,6vw,96px)}
+.services{display:grid;grid-template-columns:42% 58%}details{border-bottom:1px solid #383838;padding:22px 0}details:first-child{padding-top:0}
+summary{cursor:pointer;list-style:none;font-size:clamp(20px,2vw,34px);letter-spacing:-.04em;display:flex;justify-content:space-between;gap:14px}
+summary::-webkit-details-marker{display:none}summary:after{content:'+';color:#ff792e}details[open] summary:after{content:'−'}
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:4vw;margin-top:46px}.plans article{border-top:1px solid #444;padding:24px 0;display:flex;flex-direction:column;align-items:flex-start}
+.plans h3{font-weight:400;font-size:24px;letter-spacing:-.04em}.plans strong{font-size:clamp(40px,4vw,72px);font-weight:500;letter-spacing:-.05em;color:#ff782f;margin-top:18px}
+.plans p{font-size:17px;margin-bottom:20px}.plans small{color:#aaa;font-size:14px;margin-top:auto}.cta{display:inline-block;border:1px solid #ffffff65;padding:14px 22px;border-radius:44px;margin-top:28px;font-size:16px}
+#contacto{background:radial-gradient(ellipse at 90% 130%,#8f3408,transparent 62%);padding-bottom:13vw}#contacto a{background:#ff7a30;color:#140800;border:none;font-weight:600}#contacto a:hover{background:#ffa360}
+@media(max-width:940px){header{padding:18px 5%;gap:10px}#menu{display:flex}header button:first-of-type{margin-left:auto}
+nav{display:none}nav.open{position:absolute;display:flex;top:96%;left:4%;right:4%;background:#151414;flex-direction:column;padding:25px;gap:22px;border:1px solid #444;border-radius:15px;font-size:18px}
+#studio{padding:0 6%}#studio h1{font-size:clamp(38px,6.5vw,68px)}.services{display:block}.services>div{margin-top:32px}.plans{grid-template-columns:1fr;gap:0}.block,#gallery{padding:72px 6%}.tag{font-size:12px;margin-bottom:14px}}
+@media(max-width:670px){#studio article{width:100%}#studio img{position:absolute;right:-7%;width:55%;opacity:.19;top:14%}#studio h1{font-size:clamp(38px,11vw,66px)}#studio p{font-size:clamp(16px,2.1svh,20px)}header button{padding:10px 12px}header img{width:104px}.plans{margin-top:25px}#gallery section{height:82svh;min-height:550px}#contacto h2{font-size:45px}}
+@media(max-height:550px){#studio{padding:45px 5% 20px}#studio img{width:24%;position:static}#studio article{width:72%}#studio h1{font-size:32px}#studio h1 br{display:none}#studio p{font-size:14px;margin-top:9px}#studio .tag{margin-bottom:7px}header{padding:8px 5%}#gallery section{min-height:350px}}
+@media(max-width:355px){header img{width:83px}header button{padding:8px}#studio p{font-size:15px}}
+footer.arrived #track,footer.arrived output,footer.arrived .mouse{display:none}footer.arrived{justify-content:center;text-align:center}footer.arrived #hint{justify-content:center}</style><link rel="stylesheet" href="journey.css?v=cobre">
+<header><a href="#intro" aria-label="NETZORO, inicio"><img src=type.png alt=NETZORO></a>
+<nav id="links"><a href="#studio">Quiénes somos</a><a href="#servicios">Servicios</a><a href="#gallery">Portafolio</a><a href="#planes">Planes</a><a href="#contacto">Contacto</a></nav>
+<button><i></i><span>Reproducir</span></button><button id="menu" aria-expanded="false" aria-controls="links">Menú</button></header>
+<div id="intro"><main><div id=floor></div><div id="ambient"></div><div id="cover"><span>Margarita · Venezuela</span><strong>Estudio digital</strong></div><div id="flight"><div id="studio" inert><article><div class="tag">01 &nbsp; / &nbsp; Estudio</div><h1>Quiénes<br>somos<span>.</span></h1><p class="copy">Somos NETZORO, un estudio de diseño y software en la isla de Margarita.</p><p class="copy">Creamos experiencias web para que tus clientes puedan elegir una prenda, reservar una mesa o seguir un envío desde el teléfono.</p></article><img src="mark.png" alt=""></div><div class="block services" id="servicios"><h2><small>02 &nbsp; / &nbsp; Cómo trabajamos</small>Servicios<em>.</em></h2><div>
+<details name="offering" open><summary>Diseño y desarrollo web</summary><p>Creamos páginas adaptadas al teléfono para presentar tu marca, explorar tus productos y pedir una reserva o una cotización.</p></details>
+<details name="offering"><summary>Catálogos y pedidos</summary><p>Organizamos productos por categorías y conectamos tallas, cantidades y opciones con un pedido listo para enviar por WhatsApp.</p></details>
+<details name="offering"><summary>Movimiento y 3D</summary><p>Diseñamos presentaciones que reaccionan al deslizar, modelos de producto que se pueden girar y recorridos por espacios.</p></details>
+<details name="offering"><summary>Software a medida</summary><p>Desarrollamos sistemas para gestionar inventarios, pedidos y operaciones con permisos e informes para cada equipo.</p><a class="cta" href="https://netzoro.onrender.com/embarques.html" target="_blank" rel="noopener">Probar Sigue tu Embarque</a></details>
+<details name="offering"><summary>Automatización e IA</summary><p>Conectamos documentos y hojas de cálculo para extraer datos, detectar diferencias y señalar qué necesita revisión.</p></details>
+<details name="offering"><summary>Mantenimiento</summary><p>Actualizamos contenido, revisamos el funcionamiento del sitio y acordamos contigo las mejoras de cada etapa.</p></details></div></div><div id="gallery"><section><h2><small>03 &nbsp; / &nbsp; Demos y conceptos</small>Portafolio<em>.</em></h2>
+<div class="projects">
+<button id="showEko" aria-haspopup="dialog" aria-label="EKO, probar colores"><img src="negro.webp" alt=""><b aria-hidden="true">↗</b><div><small>Moda · Probar colores</small><strong>EKO</strong></div></button>
+<button aria-expanded="false" aria-label="Chill Margarita"><img src="chill.webp" alt=""><b aria-hidden="true">+</b><div><small>Gastronomía</small><strong>Chill Margarita</strong><p>Concepto de menú digital para explorar los platos, personalizar la hamburguesa y enviar el pedido por WhatsApp.</p></div></button>
+<button aria-expanded="false" aria-label="Los Cabos Maturín"><img src="cabos.webp" alt=""><b aria-hidden="true">+</b><div><small>Turismo</small><strong>Los Cabos Maturín</strong><p>Prototipo de reservas con selección de fecha, número de visitantes y ubicación de la churuata en el mapa del complejo.</p></div></button>
+<button aria-expanded="false" aria-label="Sigue tu Embarque"><img src="embarque.webp" alt=""><b aria-hidden="true">+</b><div><small>Software</small><strong>Sigue tu Embarque</strong><p>Demo de seguimiento marítimo para consultar el estado de cada contenedor y los cambios de fecha de llegada a puerto.</p></div></button>
+</div></section></div>
+<div id="planes" class="block"><h2><small>04 &nbsp; / &nbsp; Inversión</small>Planes web<em>.</em></h2><p class="copy">Precios de referencia en USD. Confirmamos el alcance, el dominio y el alojamiento antes de empezar.</p><div class="plans"><article><h3>Esencial</h3><strong>$80</strong><p>Una página con tus servicios, fotos, ubicación y acceso a WhatsApp.</p><small>Mantenimiento opcional · $10 al mes</small><a class="cta" href="https://wa.me/584148762790?text=Hola%20NETZORO%2C%20me%20interesa%20el%20plan%20Esencial." target="_blank" rel="noopener">Consultar plan</a></article><article><h3>Profesional</h3><strong>$150</strong><p>Catálogo por categorías, fichas de producto y selección para pedir por WhatsApp.</p><small>Mantenimiento opcional · $15 al mes</small><a class="cta" href="https://wa.me/584148762790?text=Hola%20NETZORO%2C%20me%20interesa%20el%20plan%20Profesional." target="_blank" rel="noopener">Consultar plan</a></article><article><h3>Cinematográfico</h3><strong>$250</strong><p>El plan Profesional con portada en movimiento o un visor 3D para tu producto estrella.</p><small>Mantenimiento opcional · $25 al mes</small><a class="cta" href="https://wa.me/584148762790?text=Hola%20NETZORO%2C%20me%20interesa%20el%20plan%20Cinematográfico." target="_blank" rel="noopener">Consultar plan</a></article></div></div>
+<div id="contacto" class="block"><h2><small>05 &nbsp; / &nbsp; Contacto</small>¿Qué tienes en mente<em>?</em></h2><a class="cta" href="https://wa.me/584148762790?text=Hola%20NETZORO%2C%20quiero%20conversar%20sobre%20un%20proyecto." target="_blank" rel="noopener">Hablemos por WhatsApp &nbsp; ↗</a></div>
+</div><div id="flare"></div><canvas aria-label="N de acero y cobre con una Z en el espacio central"></canvas>
+<footer><div id=hint><b class=mouse></b><span>Desliza para explorar</span></div><div id=track role=slider aria-label="Recorrido de NETZORO" tabindex=0 aria-valuemin=0 aria-valuemax=100><div id=line></div></div><output>0%</output></footer></main></div>
+<dialog id="eko" aria-labelledby="ekoTitle">
+<figure><img class="current" src="negro.webp" alt=""><img src="crema.webp" alt=""><img src="moka.webp" alt=""></figure>
+<article><small>DEMO · MODA</small><h3 id="ekoTitle">EKO Original</h3><p>Prueba los tres colores de la franela. En el catálogo completo también puedes elegir el estampado y preparar tu pedido para WhatsApp.</p>
+<div role="group" aria-label="Color de la franela"><button aria-label="Negro" aria-pressed="true" style="--tone:#373737"></button><button aria-label="Marfil" aria-pressed="false" style="--tone:#fff3dd"></button><button aria-label="Café" aria-pressed="false" style="--tone:#89553d"></button><output aria-live="polite">Negro</output></div></article><form method="dialog"><button aria-label="Cerrar demo">×</button></form></dialog>
+<script type=module src="motion.js?v=cobre"></script></html>
