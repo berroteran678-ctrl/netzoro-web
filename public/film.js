@@ -28,9 +28,16 @@ function welcome(){
  const glide='cubic-bezier(.67,0,.18,1)'
  ink.classList.add('glow')
  anim(bg.firstChild,[{transform:'translateX(-21%) rotate(-27deg)'},{transform:'translateX(21%) rotate(-17deg)'}],3100,0,'ease-in-out')
- text.querySelectorAll('path').forEach((p,i)=>anim(p,[{opacity:0,transform:'translateY(-340px)'},{opacity:1,transform:'none'}],490,55+i*38))
- anim(text,[{transform:'translateY(105%) scale(1.35)'},{transform:'none'}],730,430,glide)
- anim(ink,[{clipPath:'inset(0 50%)',transform:'scale(1.22)'},{clipPath:'inset(0 0%)',transform:'none'}],780,680,glide)
+ let pen=45
+ const strokes=[225,90,465,155,105,125,75]
+ text.querySelectorAll('path').forEach((path,i)=>{
+  const len=path.getTotalLength()+1
+  path.style.strokeDasharray=len+' '+len
+  anim(path,[{strokeDashoffset:String(len)},{strokeDashoffset:'0'}],strokes[i],pen,'linear')
+  pen+=strokes[i]
+ })
+ anim(text,[{transform:'translateY(104%) scale(1.23)'},{transform:'none'}],570,995,glide)
+ anim(ink,[{clipPath:'inset(0 100% 0 0)',transform:'translateY(10%) scale(1.06)'},{clipPath:'inset(0 0% 0 0)',transform:'none'}],550,1180,'cubic-bezier(.4,0,.16,1)')
  anim(text.querySelector('g'),[{opacity:1},{opacity:0}],340,1710,'ease-in')
  anim(text,[{transform:'none'},{transform:'translateY(210%) scale(.22)'}],510,1570,glide).effect.updateTiming({fill:'forwards'})
  const lift=anim(sig,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+logo.width/box.width+')'}],1320,1970,'cubic-bezier(.52,0,.22,1)')
