@@ -12,7 +12,7 @@
  }
  function arrive(){
   function glide(el,frames,duration,delay=0){
-   animations.push(el.animate(frames,{duration,delay,easing:'cubic-bezier(.18,.76,.18,1)',fill:'both'}))
+   animations.push(el.animate(frames,{duration:duration/1.94,delay:delay/1.94,easing:'cubic-bezier(.18,.76,.18,1)',fill:'both'}))
   }
   glide($('#rod'),[{translate:'0 -14%',opacity:0},{translate:'0 0',opacity:1}],470);
   racks.forEach(({cv},i)=>{
@@ -29,7 +29,7 @@
   letters.forEach(el=>{el.style.opacity=1;el.style.transform='none'});
   stack.forEach(el=>el.style.opacity=0);
   meter.style.opacity=1;meter.textContent='000';
-  await Promise.race([Promise.allSettled(cast.map(el=>el.decode())),new Promise(resolve=>setTimeout(resolve,1600))]);
+  await Promise.race([Promise.allSettled(cast.map(el=>el.decode())),new Promise(resolve=>setTimeout(resolve,250))]);
   if(document.hidden)await new Promise(ok=>document.addEventListener('visibilitychange',ok,{once:true}));
   if(id!==runId||!dialog.open)return;
 
@@ -38,7 +38,7 @@
    const begin=performance.now();
    function fade(time){
     if(id!==runId)return;
-    const t=(time-begin)/2150;
+    const t=(time-begin)/1450;
     meter.textContent=String(Math.floor(100*clamp(t))).padStart(3,'0');
     stills.forEach((el,i)=>{
      el.parentNode.style.opacity=clamp((t*3-i)*4);
@@ -60,7 +60,7 @@
   let entered=false,last=-1;
   function frame(time){
    if(id!==runId)return;
-   const t=Math.max(0,time-begin);
+   const t=Math.max(0,time-begin)*1.94;
    const u=clamp(t/2150),progress=u<.5?4*u**3:1-(-2*u+2)**3/2;
    const count=Math.floor(100*progress);
    if(count!==last){meter.textContent=String(count).padStart(3,'0');last=count}
@@ -91,8 +91,7 @@
   }
   raf=requestAnimationFrame(frame)
  }
- $('#skipIntro').onclick=finish;
- dialog.oncancel=e=>{e.preventDefault();finish()};
+ dialog.oncancel=e=>e.preventDefault();
  replay.onclick=()=>{window.scrollTo({top:0,behavior:'instant'});start()};
  if(dialog.open)start();
 })();
