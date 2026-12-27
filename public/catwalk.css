@@ -74,7 +74,7 @@
 #body .mini>:last-child{margin-left:auto}
 #app .switch span{border:0;font-size:12px}
 .edition nav>button{margin-bottom:0}.edition nav{min-height:54px}
-#editorial .hasFilm>.still,#editorial .hasFilm>img{visibility:hidden}
+#editorial .hasFilm>.still,#editorial .hasFilm>img:not(.motion){visibility:hidden}
 #editorial .stride{width:100%;height:100%;position:absolute;inset:0;pointer-events:none;mask-image:linear-gradient(transparent,#000 5%,#000 96%,transparent)}
 #editorial .walker{position:absolute;inset:0;margin:auto;height:min(96%,137cqw);aspect-ratio:941/1672;will-change:transform,opacity}
 #editorial .walker,#app #editorial #frames,#editorial .wing{mask-image:linear-gradient(90deg,transparent 5%,#000 25%,#000 75%,transparent 95%)}
@@ -131,4 +131,4 @@
 #sizes button{min-width:0}
 @media(max-width:375px){#drawer #summary{font-size:12px;padding-inline:4px}#app nav button{width:46px;height:46px}}
 @media(prefers-reduced-motion:reduce){#app #scene #editorial #frames,#app #editorial .screen,#app #drawer,#app #drawer>*,#app #product,#app nav{transition:none}}
-#app #editorial #frames img.motion{display:block;z-index:10;opacity:1;object-fit:contain;mask-image:linear-gradient(transparent,#000 5%,#000 96%,transparent)}
+#app #editorial #frames img.motion{visibility:visible;display:block;z-index:10;opacity:1;object-fit:contain;mask-image:linear-gradient(transparent,#000 5%,#000 96%,transparent)}
