@@ -1,60 +1,58 @@
-const filmFrames=$('frames'),strip=$('strip'),reel=$('reel')
+const filmFrames=$('frames')
 stage.classList.add('outfit')
-let run=0,track=null
-const ease=t=>t*t*(3-2*t),clamp01=x=>Math.min(1,Math.max(0,x))
+let run=0
+const clamp01=x=>Math.min(1,Math.max(0,x))
 function welcome(){
  finishWalk()
- cancelAnimationFrame(settle);paintAngle(0)
- const id=++run
- const app=$('app')
- intro.hidden=false
- intro.getAnimations?.({subtree:true}).forEach(a=>a.cancel())
- app.inert=true
- strip.style.transform="none";
- const seq=[[1,1],[2,0],[1,2],[0,1],[2,0],[active,0]]
- strip.replaceChildren(...seq.map(([j,k])=>{
-   const pic=new Image()
-   pic.src=bases[k][j].src;pic.alt=''
-   return pic
- }))
- const finish=()=>{
-   if(id!==run||intro.hidden)return
-   intro.hidden=true;app.inert=false
-   if(active===1&&!reduce&&!sheet.open&&!app.classList.contains('inspect'))go(target-1)
-   if(!reduce){
-    for(const selector of ['header','.switch','nav','footer']){
-     app.querySelector(selector).animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:400,easing:'ease-out'})
-    }
+ const id=++run,app=$('app'),movie=$('premiere'),mark=$('wordmark')
+ intro.getAnimations({subtree:true}).forEach(a=>a.cancel())
+ intro.hidden=false;app.inert=true
+ const end=()=>{
+  if(id!==run||intro.hidden)return
+  intro.hidden=true;app.inert=false;movie.pause()
+  if(!reduce&&active===1&&!sheet.open)go(target-1)
+ }
+ const anim=(el,frames,duration,delay=0,easing='cubic-bezier(.22,.72,.25,1)')=>el.animate(frames,{duration,delay,easing,fill:'both'})
+ const film=intro.querySelector('.film'),credit=intro.querySelector('.credit')
+ if(reduce){anim(intro,[{opacity:1},{opacity:0}],190,640);setTimeout(end,835);return}
+ movie.style.opacity=0;movie.muted=true;movie.currentTime=0
+ movie.onplaying=()=>{if(id===run&&!intro.hidden)movie.style.opacity=1}
+ movie.play().catch(()=>{})
+ const start=performance.now()
+ anim(film,[{clipPath:'inset(0 48%)'},{clipPath:'inset(0 0%)'}],560)
+ anim(movie,[{transform:'scale(1.12)'},{transform:'scale(1)'}],2480,0,'linear')
+ intro.querySelectorAll('.cut img').forEach((im,i)=>anim(im,[{transform:'scale(1.24) translateY('+(i?6:-6)+'%)'},{transform:'scale(1.05) translateY(0)'}],2650))
+ anim(mark,[{clipPath:'inset(0 0 100%)',transform:'translateY(30px)'},{clipPath:'inset(0 0 0%)',transform:'translateY(0px)'}],560,95)
+ const greeting=intro.querySelector('i')
+ anim(greeting,[{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'},{offset:.86,opacity:1},{opacity:0}],1920,200)
+ anim(credit.querySelector('b'),[{transform:'scaleX(0)'},{transform:'scaleX(1)'}],2280,0,'linear')
+ anim(credit,[{opacity:1},{opacity:0}],260,2000)
+ const fallback=intro.querySelector('.shot img')
+ function frame(now){
+  if(id!==run||intro.hidden)return
+  const elapsed=now-start
+  const look=elapsed<790?0:elapsed<1460?1:2
+  if(look!==frame.look){
+   frame.look=look;$('ticker').textContent='0'+(look+1)+' / 03'
+   if(look){
+    anim(intro.querySelector('.flash'),[{opacity:.44},{opacity:0}],200)
+    fallback.src=outfits[look===1?2:0]
    }
+   if(movie.style.opacity==='0')anim(fallback,[{transform:'scale(1.7)'},{transform:'scale(1.38)'}],930)
+  }
+  if(elapsed<2210){requestAnimationFrame(frame);return}
+  const logo=$('brand').querySelector('img').getBoundingClientRect(),box=mark.parentNode.getBoundingClientRect()
+  const dx=logo.left+logo.width/2-box.left-box.width/2,dy=logo.top+logo.height/2-box.top-box.height/2
+  anim(mark.parentNode,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+logo.width/box.width+')'}],670,0,'cubic-bezier(.7,0,.19,1)')
+  anim(mark,[{filter:'brightness(0) invert(1)'},{filter:'brightness(0) invert(0)'}],290,280)
+  anim(film,[{clipPath:'inset(0 0%)',opacity:1},{clipPath:'inset(0 50%)',opacity:.4}],650,0,'cubic-bezier(.65,0,.23,1)')
+  anim($('brand'),[{opacity:0},{opacity:1}],110,590)
+  anim($('scene'),[{transform:'scale(1.12)'},{transform:'scale(1)'}],690)
+  setTimeout(end,690)
  }
- if(reduce){strip.replaceChildren(strip.lastChild);$('ticker').textContent=store.brand;setTimeout(finish,850);return}
- const opts={duration:580,easing:'cubic-bezier(.19,.8,.2,1)',fill:'both'}
- for(const [k,el] of [...intro.querySelectorAll('em,:scope>img')].entries()){
-  el.animate([{opacity:0,transform:'translateY(18px)',letterSpacing:'.14em'},{opacity:1,transform:'none',letterSpacing:'normal'}],{...opts,delay:k*85})
- }
- reel.animate([{clipPath:'inset(50% 0)',opacity:.2},{clipPath:'inset(0)',opacity:1}],opts)
- const started=performance.now()
- function film(now){
-  if(id!==run||document.hidden)return
-  const elapsed=now-started
-  const f=clamp01((elapsed-320)/1480)*5
-  const n=Math.floor(f),phase=f-n
-  const scroll=n+ease(clamp01((phase-.42)/.58))
-  strip.style.transform='translateY('+(-scroll*100)+'%)'
-  $('ticker').textContent='0'+(Math.round(scroll)+1)+'   /   06'
-  if(f<5){requestAnimationFrame(film);return}
-  const box=reel.getBoundingClientRect(),dest=filmFrames.getBoundingClientRect()
-  const dx=dest.left+dest.width/2-box.left-box.width/2
-  const dy=dest.top+dest.height/2-box.top-box.height/2
-  const scale=dest.height/box.height
-  for(const el of intro.querySelectorAll('em,:scope>img,small'))el.animate([{opacity:1},{opacity:0,transform:'translateY(-15px)'}],{duration:220,fill:'forwards'})
-  reel.animate([{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'}],{duration:680,easing:'cubic-bezier(.72,0,.16,1)',fill:'forwards'})
-  const exit=intro.animate([{opacity:1,background:'#faf7f0'},{offset:.72,opacity:1,background:'#efc1a9'},{opacity:0,background:'#efc1a9'}],{duration:780,fill:'both'})
-  exit.onfinish=finish;setTimeout(finish,950)
- }
- requestAnimationFrame(film)
+ requestAnimationFrame(frame)
+ setTimeout(end,3350)
 }
-
 const panel=document.createElement('div')
 panel.className='screen'
 stage.append(panel)
