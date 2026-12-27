@@ -7,7 +7,7 @@
 #intro .ink{position:relative;aspect-ratio:600/136}
 #intro #wordmark{display:block;width:100%;height:auto;background:transparent;filter:brightness(0) invert(1) sepia(.22)}
 #intro .ink:after{content:'';position:absolute;inset:0;mask:url(logo.png) center/contain no-repeat;-webkit-mask:url(logo.png) center/contain no-repeat;background:linear-gradient(110deg,transparent 34%,#eab09d 44%,white 51%,transparent 60%) 100% 50% / 320% 100%}
-#intro .ink.glow:after{animation:glint .85s 1.29s both}
+#intro .ink.glow:after{animation:glint .8s .18s both}
 @keyframes glint{from{background-position:100% 50%}to{background-position:0% 50%}}
 #intro .silk{
  -webkit-mask-image:linear-gradient(to bottom,#000 34%,rgba(0,0,0,.84) 48%,rgba(0,0,0,.32) 71%,transparent 94%);
@@ -15,3 +15,8 @@
  -webkit-mask-size:100% 300%;mask-size:100% 300%;
  -webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
 }
+
+#intro .signature svg{width:104%;left:-2%;bottom:119%}
+#intro .signature svg>g{stroke-width:3.2}
+#intro .nib{fill:#fff9df;stroke:none;filter:drop-shadow(0 0 5px #ffcf92)}
+@media(max-width:600px){#intro .signature{width:min(65vw,50vh)}}
