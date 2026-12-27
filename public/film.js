@@ -12,10 +12,17 @@ function welcome(){
  const end=()=>{
   if(id!==run||intro.hidden)return
   intro.hidden=true;app.inert=false
-  if(!reduce&&active===1&&!sheet.open)go(target-1)
+  if(!reduce&&active===1&&!playing&&!sheet.open)go(target-1)
  }
  const anim=(el,frames,duration,delay=0,easing='cubic-bezier(.2,.73,.21,1)')=>el.animate(frames,{duration,delay,easing,fill:'both'})
  if(reduce){anim(intro,[{opacity:1},{opacity:0}],320,1350);setTimeout(end,1680);return}
+ // Prepare the first crossing while the wordmark is still forming.
+ const enter=active===1&&!sheet.open
+ if(enter){
+  media.src='cross/10.mp4?v=24'
+  media.load()
+  sheets['01'].decode().catch(()=>{})
+ }
  const box=sig.getBoundingClientRect(),logo=brand.querySelector('img').getBoundingClientRect()
  const dx=logo.left+logo.width/2-box.left-box.width/2,dy=logo.top+logo.height/2-box.top-box.height/2
  const glide='cubic-bezier(.67,0,.18,1)'
@@ -26,12 +33,25 @@ function welcome(){
  anim(ink,[{clipPath:'inset(0 50%)',transform:'scale(1.22)'},{clipPath:'inset(0 0%)',transform:'none'}],780,680,glide)
  anim(text.querySelector('g'),[{opacity:1},{opacity:0}],340,1710,'ease-in')
  anim(text,[{transform:'none'},{transform:'translateY(210%) scale(.22)'}],510,1570,glide).effect.updateTiming({fill:'forwards'})
- anim(sig,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+logo.width/box.width+')'}],950,2050,glide)
- anim(bg,[{clipPath:'inset(0 0 0% 0)'},{clipPath:'inset(0 0 100% 0)'}],990,2010,glide)
- anim(mark,[{filter:'brightness(0) invert(1) sepia(.22)'},{filter:'brightness(0)'}],240,2670)
- anim(brand,[{opacity:0},{opacity:1}],90,2930)
- anim($('scene'),[{transform:'translateY(6%) scale(1.08)'},{transform:'none'}],1000,2110,glide)
- setTimeout(end,3030)
+ const lift=anim(sig,[{transform:'none'},{transform:'translate('+dx+'px,'+dy+'px) scale('+logo.width/box.width+')'}],1320,1970,'cubic-bezier(.52,0,.22,1)')
+ anim(bg,[
+  {clipPath:'inset(0 0 0% 0)',opacity:1},
+  {offset:.38,clipPath:'inset(0 0 59% 0)',opacity:1},
+  {offset:.74,clipPath:'inset(0 0 84% 0)',opacity:1},
+  {clipPath:'inset(0 0 100% 0)',opacity:0}
+ ],1380,1920,'linear')
+ anim(mark,[{filter:'brightness(0) invert(1) sepia(.22)'},{filter:'brightness(0)'}],260,2880)
+ anim(brand,[{opacity:0},{opacity:1}],100,3230)
+ anim($('scene'),[{transform:'translateY(3%) scale(1.06)'},{transform:'none'}],1390,1930,'ease-out')
+ app.querySelectorAll('nav,footer').forEach(el=>anim(el,[{opacity:0},{opacity:1}],450,2780))
+ function cue(){
+  if(id!==run||intro.hidden)return
+  if((lift.currentTime||0)<1930){requestAnimationFrame(cue);return}
+  if(enter&&!playing&&active===1&&!sheet.open)go(target-1,0,true)
+ }
+ requestAnimationFrame(cue)
+ lift.finished.then(()=>setTimeout(end,55),()=>{})
+ setTimeout(end,3900)
 }
 const panel=document.createElement('div')
 panel.className='screen'
@@ -100,7 +120,7 @@ function finishWalk(){
  if(playing)land(target)
  else clearStep()
 }
-function go(v,start=0){
+function go(v,start=0,opening=false){
  if(playing){queued=Math.sign(v-target);return}
  const a=active,b=mod(v)
  if(a===b){clearStep();return}
@@ -122,7 +142,7 @@ function go(v,start=0){
   if(media.currentTime+.02>=start*1.375)media.hidden=false
  }
  media.onloadedmetadata=()=>{if(start>0&&!fallback)media.currentTime=start*media.duration}
- media.src='cross/'+a+b+'.mp4?v=24'
+ if(!opening)media.src='cross/'+a+b+'.mp4?v=24'
  media.muted=true
  media.play().catch(backup)
  function tick(now){
@@ -136,7 +156,7 @@ function go(v,start=0){
     if(media.readyState>=2&&!media.seeking&&time>=start*1.375-.01&&time>0){
      media.hidden=false;canvas.hidden=true;progress=Math.max(progress,time/1.375)
     }
-    if(stalled>440||media.error)backup()
+    if(stalled>(opening?125:440)||media.error)backup()
    }
    if(fallback){
     progress+=dt/duration
