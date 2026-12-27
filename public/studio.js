@@ -2,10 +2,10 @@ const key='runway-'+store.brand+'-16'
 let saved=[],cart=[],selected={}
 try{({saved,cart}=JSON.parse(localStorage.getItem(key))||{saved:[],cart:[]})}catch{}
 const exists=id=>looks.some(a=>a.id===id)
-saved=saved.filter(exists);cart=cart.filter(x=>exists(x.id)&&store.sizes.includes(x.size))
+saved=saved.filter(exists);cart=cart.filter(x=>byId[x.id] ? (byId[x.id].sizes.length ? byId[x.id].sizes.includes(x.size) : x.size==="") : exists(x.id)&&store.sizes.includes(x.size))
 function save(){
  try{localStorage.setItem(key,JSON.stringify({saved,cart}))}catch{}
- $('qty').textContent=cart.length;$('qty').hidden=!cart.length
+ $('bagCount').textContent=cart.length;$('qty').textContent=cart.length;$('qty').hidden=!cart.length
 }
 function caption(i){
  const a=looks[i]
@@ -37,7 +37,8 @@ function show(title,html){
 }
 function list(f=false){
  finishWalk();toggleFit(false)
- show(f?'Favoritos':store.collection,looks.map((a,i)=>f&&!saved.includes(a.id)?'':'<button class="mini" data-i="'+i+'"><img src="'+outfits[i]+'" alt=""><div><small>'+a.color+'</small><p>'+a.name+'</p></div><span>↗</span></button>').join('')+(f&&!saved.length?'<p>Aún no has guardado prendas.</p>':'')+'<button id="saved" class="cta">'+(f?'Ver colección':'Favoritos ('+saved.length+')')+'</button>')
+ show(f?'Favoritos':store.collection,(f?'':'<button class="browseAll" id="browseAll">Explorar catálogo <span>↓</span></button>')+looks.map((a,i)=>f&&!saved.includes(a.id)?'':'<button class="mini" data-i="'+i+'"><img src="'+outfits[i]+'" alt=""><div><small>'+a.color+'</small><p>'+a.name+'</p></div><span>↗</span></button>').join('')+(f&&!saved.length?'<p>Aún no has guardado prendas.</p>':'')+'<button id="saved" class="cta">'+(f?'Ver colección':'Favoritos ('+saved.length+')')+'</button>')
+ if(!f)$('browseAll').onclick=()=>{sheet.close();browse()}
  $('saved').onclick=()=>list(!f)
  document.querySelectorAll('.mini[data-i]').forEach(b=>b.onclick=()=>{
   sheet.close()
@@ -50,8 +51,9 @@ function list(f=false){
 function bag(){
  finishWalk()
  show('Mi bolsa · '+cart.length,cart.map(({id,size},i)=>{
-  const j=looks.findIndex(a=>a.id===id),a=looks[j]
-  return '<div class="mini"><img src="'+outfits[j]+'" alt=""><div><small>'+a.color+' · Talla '+size+'</small><p>'+a.name+'</p></div><button data-remove="'+i+'">Quitar</button></div>'
+  const j=looks.findIndex(a=>a.id===id),a=byId[id]||looks[j]
+  const info=(a.price?'$'+a.price:a.color)+(size?' · Talla '+size:'')
+  return '<div class="mini"><img src="'+(a.photo||outfits[j])+'" alt=""><div><small>'+info+'</small><p>'+a.name+'</p></div><button data-remove="'+i+'">Quitar</button></div>'
  }).join('')+(cart.length?'<p>Bolsa de demostración. No se realizan cobros ni envíos.</p>':'<h2>Tu bolsa está vacía</h2>')+'<button class="cta" id="keep">Seguir explorando</button>')
  $('keep').onclick=()=>{sheet.close();toggleFit(false)}
  document.querySelectorAll('[data-remove]').forEach(b=>b.onclick=()=>{cart.splice(+b.dataset.remove,1);save();bag()})
@@ -78,7 +80,7 @@ function moveLook(dir){
 }
 $('prev').onclick=()=>moveLook(-1);$('next').onclick=()=>moveLook(1)
 onkeydown=e=>{
- if(!intro.hidden||sheet.open)return
+ if(!intro.hidden||sheet.open||$('item').open||window.scrollY>innerHeight/2)return
  if(e.key==='Escape')toggleFit(false)
  if(['ArrowLeft','ArrowRight'].includes(e.key))moveLook(e.key==='ArrowLeft'?-1:1)
 }
