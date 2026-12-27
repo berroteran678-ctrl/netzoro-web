@@ -78,27 +78,30 @@ let detailToken=0
 function showDetailFilm(open){
  const id=++detailToken
  detailMovie.pause()
- detailMovie.onplaying=detailMovie.onloadedmetadata=null
+ detailMovie.onplaying=detailMovie.onerror=null
+ const reset=()=>{
+  if(id!==detailToken)return
+  detailMovie.hidden=true
+  filmFrames.classList.remove('hasFilm')
+ }
  if(!open){
-  setTimeout(()=>{if(id===detailToken)detailMovie.hidden=true},reduce?0:620)
+  setTimeout(reset,reduce?0:620)
   return
  }
- detailMovie.hidden=true
+ reset()
  if(reduce)return
- const j=active
- detailMovie.onloadedmetadata=()=>{
-  if(id!==detailToken)return
-  detailMovie.currentTime=[1.72,1.50,0.05][j]
-  setTimeout(()=>{
-   if(id===detailToken)detailMovie.play().catch(()=>{})
-  },510)
- }
+ // Start inline during the user's tap. Keep the still until playback begins.
+ detailMovie.hidden=false
+ detailMovie.style.opacity='0'
+ detailMovie.muted=true
  detailMovie.onplaying=()=>{
   if(id!==detailToken||!$('app').classList.contains('inspect'))return
-  detailMovie.hidden=false
-  detailMovie.animate([{opacity:0},{opacity:1}],140)
+  detailMovie.style.opacity='1'
+  filmFrames.classList.add('hasFilm')
  }
- detailMovie.src=rootFor(j)+'walk.mp4?v=24'
+ detailMovie.onerror=reset
+ detailMovie.src=rootFor(active)+'walk.mp4?v=24'
+ detailMovie.play().catch(reset)
 }
 function runwayHint(){
  $('poses').querySelector('small').textContent='Usa las flechas'
