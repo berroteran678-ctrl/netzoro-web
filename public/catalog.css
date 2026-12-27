@@ -46,3 +46,22 @@ html:has(dialog[open]),html:has(#intro:not([hidden])){overflow:hidden}
 @media(min-width:800px){#gallery{grid-template-columns:repeat(4,minmax(0,1fr))}#categories{justify-content:center;gap:38px}}
 @media(max-height:670px){#app footer{padding-top:6px}#discover{margin-top:5px;min-height:33px}.buy{padding-top:34px;padding-bottom:10px}}
 @media(prefers-reduced-motion:no-preference){.piece{animation:appear .48s ease-out both}@keyframes appear{from{opacity:0;transform:translateY(12px)}}}
+#catalog{max-width:790px}
+#gallery{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:32px}
+.piece{text-align:center;align-items:center}
+.portrait{position:relative;background:none;aspect-ratio:auto;height:min(79vw,550px);overflow:visible}
+.portrait:before{content:"";position:absolute;bottom:-2%;height:6%;left:12%;right:12%;background:radial-gradient(ellipse,#52250632,transparent 68%)}
+.portrait img{object-fit:contain;object-position:center;position:relative;transition:transform .45s}
+.jewel .portrait{height:min(41vw,300px);padding:6%}
+.jewel .portrait img{filter:drop-shadow(0 9px 7px #5425111f)}
+.jewel .portrait:before{display:none}
+.pname{font-size:clamp(15px,4.1vw,22px);text-wrap:balance}
+.value{font-size:12px;letter-spacing:.05em}
+#item::backdrop{background:#f6efe6ed;backdrop-filter:blur(14px)}
+#item[open]{grid-template-columns:55% 45%}
+#bigpic{height:min(108vw,83dvh);filter:drop-shadow(0 9px 10px #4727051a)}
+#item.jewel #bigpic{height:min(54vw,60dvh);padding:6%}
+.buy{border:1px solid #4a10221a;border-right:none;box-shadow:0 15px 35px #49291a0d;border-radius:14px 0 0 14px}
+#item.returning::backdrop{transition:opacity .34s;opacity:0}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.piece:hover img{transform:translateY(-4px) scale(1.035)}}
+#catalog{min-height:100lvh}.piece:has(.lifted) .portrait:before,.lifted{visibility:hidden}
