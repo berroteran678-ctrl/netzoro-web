@@ -59,12 +59,12 @@ const panel=document.createElement('div')
 panel.className='screen'
 stage.append(panel)
 const stills=looks.map((a,i)=>{
- const img=new Image();img.alt=a.name;img.src='cross/'+i+'.webp'
+ const img=new Image();img.alt=a.name;img.src='cross/'+i+'.webp?v=23'
  panel.append(img);return img
 })
 const sheets={}
 for(const code of ['01','12','20']){
- const img=new Image();img.src='cross/'+code+'-sheet.webp';sheets[code]=img
+ const img=new Image();img.src='cross/'+code+'-sheet.webp?v=23';sheets[code]=img
 }
 const canvas=document.createElement('canvas')
 canvas.width=360;canvas.height=480;canvas.hidden=true
@@ -83,7 +83,7 @@ let playing=null,queued=0,serial=0
 function showDetailFilm(open){
  detailMovie.pause();detailMovie.hidden=true
  if(!open)return
- detailMovie.src=rootFor(active)+'walk.mp4'
+ detailMovie.src=rootFor(active)+'walk.mp4?v=23'
  detailMovie.onplaying=()=>{if($('app').classList.contains('inspect'))detailMovie.hidden=false}
  detailMovie.play().catch(()=>{})
 }
@@ -144,7 +144,7 @@ function go(v,start=0){
   if(media.currentTime+.02>=start*1.375)media.hidden=false
  }
  media.onloadedmetadata=()=>{if(start>0&&!fallback)media.currentTime=start*media.duration}
- media.src='cross/'+a+b+'.mp4'
+ media.src='cross/'+a+b+'.mp4?v=23'
  media.muted=true
  media.play().catch(backup)
  function tick(now){
