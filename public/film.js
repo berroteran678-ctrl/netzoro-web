@@ -45,6 +45,7 @@ async function welcome(){
  nib.setAttribute('class','nib');nib.setAttribute('r',4.7)
  nib.style.visibility='hidden';group.append(nib)
  ink.style.visibility='hidden'
+ document.documentElement.classList.remove('opening')
  text.style.transform=reduce?'none':'translateY(105%) scale(1.18)'
  if(!reduce)anim(bg.firstChild,[{transform:'translateX(-21%) rotate(-27deg)'},{transform:'translateX(21%) rotate(-17deg)'}],4250,0,'ease-in-out')
  await new Promise(done=>{
