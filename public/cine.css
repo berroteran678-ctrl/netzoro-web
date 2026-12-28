@@ -6,8 +6,6 @@
 #film{display:block;position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:cover;object-position:center;mask-image:none;mix-blend-mode:normal}
 @media(max-aspect-ratio: 9/21){#film{height:auto;max-height:100%;mask-image:linear-gradient(transparent,black 8% 92%,transparent)}}
 @media(min-aspect-ratio: 5/8){#film{width:auto;max-width:100%;object-fit:contain;mask-image:linear-gradient(90deg,transparent,black 10% 90%,transparent)}}
-#audio,#start{position:absolute;bottom:max(env(safe-area-inset-bottom),18px);right:5vw;width:46px;height:46px;display:grid;place-items:center;background:#110b0850;border-radius:50%;color:#fff}
-#start{bottom:18%;right:50%;transform:translateX(50%);width:auto;padding:0 24px;white-space:nowrap;background:#ff914e;color:#120601;border-radius:36px}
 #site{overflow:clip;background:#080605}
 header{background:linear-gradient(#060401dc,transparent);padding-block:20px}
 .filmLink{color:#ffc9a4}
@@ -66,3 +64,18 @@ article p{color:#f6e7d9c9}
 }
 
 @media(max-width:700px){#itzo .white{height:172vw}}
+
+#start{position:absolute;inset:0;display:grid;place-items:center;width:100%;height:100%;background:radial-gradient(ellipse at center,#21120c 0%,#0b0705 37%,#020202 76%);color:#fff5e8;touch-action:manipulation;cursor:pointer}
+.signature{display:grid;justify-items:center;gap:24px;margin-top:-6svh;font:clamp(21px,5.8vw,32px) Man,Arial,sans-serif;letter-spacing:.31em;text-indent:.31em}
+.signature img{width:clamp(88px,min(28vw,22svh),148px);height:auto;filter:drop-shadow(0 5px 32px #ff72202b)}
+.invite{display:flex;align-items:center;gap:16px;position:absolute;bottom:17%;font:14px Arial,sans-serif;letter-spacing:.085em;color:#ffcfad}
+.invite:before,.invite:after{content:'';width:clamp(24px,9vw,64px);height:1px;background:linear-gradient(90deg,transparent,#ca7b48)}
+.invite:after{transform:rotate(180deg)}
+@media(prefers-reduced-motion:no-preference){
+ .signature{animation:signatureIn 1.15s ease-out both}
+ .invite{animation:breath 2.4s ease-in-out infinite alternate}
+ @keyframes signatureIn{from{opacity:.24;filter:blur(5px);transform:scale(.94)}to{opacity:1;filter:none;transform:none}}
+ @keyframes breath{from{opacity:.65}to{opacity:1}}
+}
+#audio{position:fixed;z-index:102;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:5vw;width:46px;height:46px;display:grid;place-items:center;background:#110b08b8;border:1px solid #ffdec747;border-radius:50%;color:white;backdrop-filter:blur(10px)}
+html:not(.screening) footer{padding-right:calc(5vw + 60px)}
