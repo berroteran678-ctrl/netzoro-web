@@ -199,11 +199,11 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
  btn.disabled=true;msg.textContent='Preparando película…';
  try{
  let next=0,done=0,parts=[];
- async function get(){while(next<18){
- let i=next++,r=await fetch('mas41/'+String(i).padStart(2,'0')+'.bin');
+ async function get(){while(next<16){
+ let i=next++,r=await fetch('mas42/'+String(i).padStart(2,'0')+'.bin');
  if(!r.ok)throw Error();
  parts[i]=await r.arrayBuffer();
- msg.textContent='Preparando película · '+Math.round(++done*100/18)+'%';
+ msg.textContent='Preparando película · '+Math.round(++done*100/16)+'%';
  }}
  await Promise.all(Array.from({length:5},get));
  film.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
