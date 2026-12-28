@@ -52,7 +52,7 @@
  film.onended=release
  film.onerror=release
  film.onwaiting=watch
- film.ontimeupdate=()=>{if(film.currentTime>33.5)audio.hidden=true}
+ film.ontimeupdate=()=>{if(film.currentTime>film.duration-1.5)audio.hidden=true}
  audio.onclick=()=>{film.muted=!film.muted;soundIcon();if(film.paused)play()}
  start.onclick=()=>{film.muted=false;play()}
  document.addEventListener('visibilitychange',()=>{

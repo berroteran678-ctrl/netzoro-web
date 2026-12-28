@@ -57,3 +57,10 @@ article p{color:#f6e7d9c9}
  .grid .stage.seen{animation:reveal 1.15s cubic-bezier(.2,.68,.13,1) both}
  @keyframes reveal{from{clip-path:inset(12% 0 25%);opacity:.24}to{clip-path:inset(0);opacity:1}}
 }
+#itzo .white:before{content:none}
+#itzo .white{background:linear-gradient(175deg,#d9b299,#f1cfb5 59%,#dcad91);height:clamp(460px,82svh,920px);min-height:0}
+#itzo #look{mix-blend-mode:normal;padding:0;width:auto;height:100%;max-width:none;left:50%;transform:translateX(-50%);object-fit:contain;mask-image:linear-gradient(90deg,transparent,#000 12% 88%,transparent)}
+@media(max-width:700px){
+ #itzo .white{height:clamp(150vw,82svh,185vw)}
+ #itzo #look{width:100%;object-fit:cover;mask-image:none}
+}

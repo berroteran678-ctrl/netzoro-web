@@ -7,22 +7,22 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 #welcome{position:absolute;width:100%;top:50%;text-align:center;transform:translateY(-50%);font-size:clamp(17px,2vw,32px);letter-spacing:.08em}strong{display:block;font-size:min(13vw,16vh);letter-spacing:-.04em;margin-top:10px}#contacto .art{transform:rotate(180deg)}#contacto a{display:inline-block;margin-top:15px}#contacto h2{font-size:min(12vw,17vh)}.pill:hover,nav a:last-child:hover{background:white;color:black}#home .copy{bottom:16%}#home .art img{object-position:58% center}
 @media(max-width:700px){header,footer{padding:22px var(--pad)}nav{font-size:13px;gap:18px}nav a:last-child,.pill{padding:10px 14px}header img{width:35px}footer{font-size:9px}.copy{bottom:14%}h1{font-size:16.2vw}.line{align-items:start;gap:12px;flex-direction:column}.line button{margin-top:12px;font-size:14px}.work .art img{height:83%;object-position:center}#home .art img{object-position:56% center}.work h2{font-size:13vw}.work p{max-width:300px}#contacto h2{font-size:16vw}}
 </style>
-<meta name="description" content="Estudio digital en Margarita, Venezuela. Catálogos interactivos, recorridos virtuales y software a medida."><link rel="icon" href="logo.webp"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="cine.css?v=9">
+<meta name="description" content="Estudio digital en Margarita, Venezuela. Catálogos interactivos, recorridos virtuales y software a medida."><link rel="icon" href="logo.webp"><link rel="stylesheet" href="studio.css"><link rel="stylesheet" href="cine.css?v=10">
 <body>
 <div id="cinema" role="region" aria-label="Película de NETZORO">
 <canvas id="glow" width="40" height="64" aria-hidden="true"></canvas>
-<video id="film" playsinline webkit-playsinline preload="auto" poster="tres.webp" src="estreno.mp4" aria-label="De EKO a ITZO y al hotel Brisa en Margarita"></video>
+<video id="film" playsinline webkit-playsinline preload="auto" poster="tres.webp" src="estreno-luz.mp4" aria-label="De EKO a ITZO y al hotel Brisa en Margarita"></video>
 <button id="audio" hidden aria-label="Activar sonido"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="wave" d="M16 9l6 6m0-6-6 6"/></svg></button>
 <button id="start" hidden>Reproducir película</button>
 </div>
-<script src="premiere.js"></script>
+<script src="premiere.js?v=10"></script>
 <template id="pages"><header><button id="brand" aria-label="Volver al inicio"><img src="logo.webp" alt="NETZORO"></button><nav><a class="filmLink" href="#roll">Película</a><a href="#estudio">Estudio</a><a href="#proyectos">Proyectos</a><a href="#contacto">Hablemos</a></nav></header>
 <main>
 <section id="estudio" tabindex="-1"><h1 class="sr">NETZORO</h1><small>El estudio   /   Margarita, Venezuela</small><h2>De Margarita<br><em>para tu marca.</em></h2><p>Somos un equipo de tres en Margarita. Diseñamos y programamos sitios que llevan al teléfono lo que tus clientes disfrutan en persona, desde probar una combinación de ropa hasta elegir una habitación frente al mar.</p><div class="services"><div>Catálogos interactivos</div><div>Recorridos virtuales</div><div>Software a medida</div></div></section>
 <section id="proyectos"><small>Portafolio   /   Demos interactivas</small><h2>En tus <em>manos.</em></h2>
 <div class="grid">
 <article id="eko"><div class="stage"><div class="runway"><div class="word" aria-hidden="true">EKO</div><video class="walk front" muted playsinline preload="none" poster="carbon.webp" src="carbon.mp4" aria-hidden="true"></video><video class="walk " muted playsinline preload="none" poster="ivory.webp" src="ivory.mp4" aria-hidden="true"></video><video class="walk " muted playsinline preload="none" poster="coffee.webp" src="coffee.mp4" aria-hidden="true"></video></div><img src="negro.webp" alt="Franela EKO negra" id="shirt"><div class="tools" id="color"><button aria-pressed="true">Negro</button><button>Marfil</button><button>Café</button></div></div><small>Moda interactiva</small><h3>EKO</h3><p>Toca un color para ver la franela en el gancho y en movimiento.</p></article>
-<article id="itzo"><div class="stage white"><video id="look" muted playsinline loop preload="none" poster="look.webp" src="look.mp4" aria-label="Pasarela digital del vestido naranja"></video><button id="play" hidden>Ver caminata</button></div><small>Pasarela digital</small><h3>ITZO</h3><p>Una pasarela para ver cómo se mueve la prenda. Sigue la caída de la tela en cada paso.</p></article>
+<article id="itzo"><div class="stage white"><video id="look" muted playsinline loop preload="metadata" poster="itzo-luz.webp" src="itzo-luz.mp4" aria-label="Pasarela digital del vestido naranja"></video><button id="play" hidden>Ver caminata</button></div><small>Pasarela digital</small><h3>ITZO</h3><p>Una pasarela para ver cómo se mueve la prenda. Sigue la caída de la tela en cada paso.</p></article>
 <div class="horizon" aria-hidden="true"></div><article class="wide" id="brisa"><small>Hotel conceptual</small><h3>Brisa</h3><p>Del mar a tu habitación. Elige el piso 2 y entra a la suite 204 para recorrerla por dentro.</p><div class="stage"><iframe title="Recorrido interactivo del hotel Brisa" loading="lazy" src="brisa/index.html" allow="autoplay"></iframe></div></article>
 
 <article><div class="stage"><img loading="lazy" alt="Hamburguesa de demostración" src="chill.webp"></div><small>RESTAURANTES · CONCEPTO</small><h3>Chill Margarita</h3><p>Un menú visual donde el pedido llega a WhatsApp con las opciones que eligió el cliente.</p></article>
@@ -31,4 +31,4 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 </main><footer>NETZORO · MARGARITA, VE<a href="#estudio">Volver arriba</a></footer>
 </template>
 <div id="site" hidden></div>
-<script src="studio.js?v=9"></script></body></html>
+<script src="studio.js?v=10"></script></body></html>

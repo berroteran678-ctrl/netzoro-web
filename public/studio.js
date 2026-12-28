@@ -9,10 +9,10 @@ const link=i=>find('#send').href='https://wa.me/584148762790?text='+encodeURICom
 group('#topics',link);link(0)
 const movie=find('#look'),play=find('#play')
 movie.onplaying=()=>play.hidden=true
-movie.onpause=()=>play.textContent='Ver caminata'
+movie.onpause=()=>{play.textContent='Ver caminata';play.hidden=false}
 function walk(){movie.play().catch(()=>play.hidden=false)}
 play.onclick=()=>movie.paused?walk():movie.pause()
-new IntersectionObserver(([e])=>{if(!e.isIntersecting)movie.pause();else if(!matchMedia('(prefers-reduced-motion: reduce)').matches)walk()},{threshold:.4}).observe(movie)
+new IntersectionObserver(([e])=>{if(!e.isIntersecting)movie.pause();else if(!quiet)walk();else play.hidden=false},{threshold:0.01}).observe(movie)
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const watch=new IntersectionObserver(entries=>entries.forEach(e=>{
