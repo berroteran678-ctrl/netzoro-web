@@ -111,19 +111,19 @@
    start.classList.add('depart')
    const box=mark.getBoundingClientRect()
    const lift=start.clientHeight/2-box.top-box.height/2
-   const scale=Math.min(10,Math.max(5,start.clientWidth/box.width*1.24))
+   // Match the logo at the center of the opening credit before dissolving.
+   const rect=film.getBoundingClientRect()
+   const fit=getComputedStyle(film).objectFit==='cover'?Math.max:Math.min
+   const scale=116*fit(rect.width/540,rect.height/960)/box.width
    const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
    function draw(){
      const t=film.currentTime
-     if(t>=.81||ended){start.hidden=true;audio.hidden=false;return}
-     const mobile=innerWidth<=700
-     const u=Math.min(1,t/.81)
-     invite.style.opacity=1-ease(t/.17)
-     word.style.opacity=1-ease(t/.32)
-     word.style.transform='translateY('+(28*u)+'px) scale('+(1+.38*u)+')'
-     mark.style.transform='translateY('+(lift*ease(t/(mobile ? .46 : .62)))+'px) scale('+(1+.34*u+(scale-1.34)*u*u*(mobile?1:u))+')'
-     start.style.setProperty('--flare',String(ease((t-.24)/.31)*(1-ease((t-.55)/.24))))
-     start.style.opacity=1-ease((t-(mobile ? .43 : .366))/(mobile ? .38 : .444))
+     if(t>=.68||ended){start.hidden=true;audio.hidden=false;return}
+     const u=ease(t/.52)
+     invite.style.opacity=1-ease(t/.15)
+     word.style.opacity=1-ease(t/.22)
+     mark.style.transform='translateY('+(lift*u)+'px) scale('+(1+(scale-1)*u)+')'
+     start.style.opacity=1-ease((t-.44)/.24)
      frame=requestAnimationFrame(draw)
    }
    draw()
