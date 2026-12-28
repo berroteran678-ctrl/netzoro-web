@@ -8,12 +8,24 @@ group('#color',(i,n)=>{const im=find('#shirt');im.src=['negro.webp','crema.webp'
 const link=i=>find('#send').href='https://wa.me/584148762790?text='+encodeURIComponent('Hola, NETZORO. Me interesa '+['un catálogo interactivo','un recorrido virtual','desarrollar software a medida'][i]+' para mi negocio. ¿Podemos conversar?')
 group('#topics',link);link(0)
 const movie=find('#look'),play=find('#play')
-movie.onplaying=()=>play.hidden=true
-movie.onpause=()=>{play.textContent='Ver caminata';play.hidden=false}
-function walk(){movie.play().catch(()=>play.hidden=false)}
-play.onclick=()=>movie.paused?walk():movie.pause()
-new IntersectionObserver(([e])=>{if(!e.isIntersecting)movie.pause();else if(!quiet)walk();else play.hidden=false},{threshold:0.01}).observe(movie)
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
+let visible=false
+movie.muted=true
+movie.onplaying=()=>play.hidden=true
+function walk(){
+ movie.play().catch(()=>{if(visible && movie.paused)play.hidden=false})
+}
+play.onclick=walk
+function syncLook(){
+ if(!visible||document.hidden){movie.pause();movie.currentTime=0;play.hidden=true;return}
+ if(quiet)play.hidden=false
+ else walk()
+}
+new IntersectionObserver(([e])=>{
+ visible=e.isIntersecting && e.intersectionRatio>=.12
+ syncLook()
+},{threshold:.12}).observe(movie)
+document.addEventListener('visibilitychange',syncLook)
 
 const watch=new IntersectionObserver(entries=>entries.forEach(e=>{
  if(e.isIntersecting)e.target.classList.add('seen')
