@@ -1,4 +1,4 @@
-<!doctype html><html class="screening" lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>NETZORO · La chispa · Demo · elevenlabs.io</title>
+<!doctype html><html class="screening" lang=es><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>NETZORO · Más allá de la pantalla · Demo · elevenlabs.io</title>
 <meta name="theme-color" content="#000000"><style>html.screening,html.screening body{background:black;overflow:hidden}
 *{box-sizing:border-box}body{margin:0;background:#080706;color:#fff9f2;font:16px Arial,sans-serif;--pad:5vw}a,button{color:inherit;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer}a:hover,button:hover{color:#ff975e}header,footer,.line{display:flex;align-items:center;justify-content:space-between}header,footer{position:fixed;inset:0 0 auto;padding:30px var(--pad);z-index:4}header{background:linear-gradient(#0009,transparent)}header img{width:42px;display:block}nav{display:flex;gap:3vw;align-items:center;font-size:14px}nav a:last-child,.pill{border:1px solid #fff7;border-radius:40px;padding:12px 20px}footer{top:auto;bottom:0;font:10px monospace;letter-spacing:.12em;background:linear-gradient(transparent,#0008)}i{display:inline-block;background:#ff762f;width:7px;height:7px;border-radius:50%;box-shadow:0 0 14px #f73;margin-right:8px}
 main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}section{overflow:hidden;isolation:isolate;opacity:0}section:first-child{opacity:1}.art{z-index:-2;position:absolute;overflow:hidden}.art img{position:absolute;object-fit:cover;object-position:60% center;filter:brightness(.95);transform:scale(1.15)}.art:after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#040302ee,transparent 65%),linear-gradient(90deg,#0006,transparent 65%)}
@@ -11,7 +11,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 <style>#cinema.docking:after{background:radial-gradient(ellipse,#030505 62%,transparent 75%);filter:blur(3px)}</style><body>
 <div id="cinema" role="region" aria-label="Película de NETZORO">
 <canvas id="glow" width="40" height="64" aria-hidden="true"></canvas>
-<video id="film" playsinline webkit-playsinline preload="auto" aria-label="La chispa · NETZORO"></video>
+<video id="film" playsinline webkit-playsinline preload="auto" aria-label="Más allá de la pantalla · NETZORO"></video>
 <button id="start"><span class="signature"><img src="firma.webp" width="156" height="134" alt=""><span>NETZORO</span></span><span class="invite">Toca para comenzar</span></button>
 </div>
 <button id="audio" hidden aria-label="Activar sonido"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="wave" d="M16 9l6 6m0-6-6 6"/></svg></button>
@@ -63,14 +63,14 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    const box=film.getBoundingClientRect()
    const fit=getComputedStyle(film).objectFit==='cover'?Math.max:Math.min
    const unit=fit(box.width/540,box.height/960)
-   const x=box.left+box.width/2, y=box.top+box.height/2-102*unit
+   const x=box.left+box.width/2, y=box.top+box.height/2-106*unit
    const logo=$('#brand img')
    const dest=logo.getBoundingClientRect()
    if(!dest.width||!unit||!logo.animate)return false
    const dx=x-dest.left-dest.width/2, dy=y-dest.top-dest.height/2
-   const scale=175*unit/dest.width
+   const scale=140*unit/dest.width
    // Cover only the baked-in mark, leaving the closing text to dissolve.
-   for(const [key,value] of Object.entries({cx:x,cy:y,cw:181*unit,ch:157*unit})){
+   for(const [key,value] of Object.entries({cx:x,cy:y,cw:148*unit,ch:128*unit})){
      cinema.style.setProperty('--'+key,value+'px')
    }
    cinema.classList.add('docking')
@@ -200,7 +200,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
  try{
  let next=0,done=0,parts=[];
  async function get(){while(next<18){
- let i=next++,r=await fetch('chispa21/'+i+'.bin');
+ let i=next++,r=await fetch('mas41/'+String(i).padStart(2,'0')+'.bin');
  if(!r.ok)throw Error();
  parts[i]=await r.arrayBuffer();
  msg.textContent='Preparando película · '+Math.round(++done*100/18)+'%';
