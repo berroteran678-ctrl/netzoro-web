@@ -1,0 +1,26 @@
+#numbers .featured{background:#f7e6c4;color:#142b24}
+#rooms .balcony,#roomReveal.arrival204{width:100%;right:0;background-position:center;object-position:center}
+#suite.touring{min-height:0;padding:0;width:100%}
+.touring #scene,.touring #description{display:none}
+#tour,#near,#near img,#tour:after{position:absolute;inset:0;width:100%;height:100%}
+#tour{overflow:hidden;touch-action:none;user-select:none;cursor:grab;background:#65442e}
+#wide{position:absolute;left:0;max-width:none;will-change:transform}
+#tour:after{content:'';background:linear-gradient(#160e09a8,transparent 27%,transparent 55%,#100f09e8);pointer-events:none}
+#sweep{position:absolute;inset:0;will-change:transform}
+#near{opacity:0;will-change:transform,opacity;pointer-events:none}
+#near img{object-fit:cover}
+.tourLabel,#tourbar,.turn{position:absolute;z-index:1;text-align:center}
+.tourLabel{top:calc(81px + env(safe-area-inset-top));width:100%;font-size:10px;letter-spacing:.22em;text-shadow:0 1px 6px #23150c}
+.turn{background:#21190e55;border:1px solid #fff9;border-radius:30px;backdrop-filter:blur(9px)}
+.turn{top:46%;width:46px;height:46px;font:32px/38px Georgia;padding-bottom:5px}
+.turn:disabled{visibility:hidden}
+.prev{left:4%}.next{right:4%}
+#tourbar{bottom:max(16px,env(safe-area-inset-bottom));width:min(92%,430px);left:50%;transform:translateX(-50%);cursor:auto}
+#places{display:flex;justify-content:space-around;align-items:center;margin:12px 0 0}
+#places button{font:clamp(19px,5.8vw,27px) Brisa;letter-spacing:0;opacity:.8;text-shadow:0 1px 5px #22180f;min-height:46px;border-bottom:2px solid transparent}
+#places button[aria-pressed=true]{opacity:1;border-color:#fff7dc}
+#tourbar .cta{margin:14px 0 6px}
+#tourbar small{font-size:8px;letter-spacing:.19em}
+@media(max-height:540px){#tourbar{bottom:6px}#tourbar small,.tourLabel{display:none}#places{margin:0}#tourbar .cta{margin:3px 0;min-height:40px;padding:8px}}
+@media(min-aspect-ratio:1/1){#near img{object-position:50% 55%}}
+#bathFilm{position:absolute;inset:0;height:100%;width:100%;object-fit:cover;opacity:0;pointer-events:none}
