@@ -8,8 +8,8 @@ h1,h2,h3,strong{font-family:Man,Arial; font-weight:400;letter-spacing:-.065em}h1
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:65px 25px}.wide{grid-column:1/-1}.stage{overflow:hidden;position:relative;background:#191817;height:min(65vh,50vw);border-radius:6px;margin-bottom:22px}
 .stage img,.stage video{width:100%;height:100%;object-fit:cover;display:block}.stage video,#shirt{object-fit:contain;padding-bottom:68px}.white{background:#fff}
 #room{object-position:50% center;transition:object-position 1.3s cubic-bezier(.4,0,.15,1)}.wide .stage{height:max(40vw,415px)}
-.tools,#play{display:flex;gap:5px;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:4px;background:#141210c9;border-radius:35px;backdrop-filter:blur(12px)}
-.tools button,#play{font:14px Arial;min-height:43px;white-space:nowrap;padding:0 17px;border-radius:40px;align-items:center}.tools [aria-pressed=true],.pill{background:#ff782f;color:#100b08;border-color:transparent}
+.tools{display:flex;gap:5px;position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:4px;background:#141210c9;border-radius:35px;backdrop-filter:blur(12px)}
+.tools button{font:14px Arial;min-height:43px;white-space:nowrap;padding:0 17px;border-radius:40px;align-items:center}.tools [aria-pressed=true],.pill{background:#ff782f;color:#100b08;border-color:transparent}
 h3{font-size:clamp(32px,4vw,70px);margin:4px 0 10px}article p{font:18px/1.45 Arial;color:#ccc;max-width:510px;letter-spacing:-.018em}
 #contacto{background:linear-gradient(90deg,#0a0604ed,#130b0690),url(cobre.webp) center/cover;padding-block:11vw}
 #topics{position:static;transform:none;border:1px solid #66554e;width:fit-content;margin:30px 0 10px}#topics [aria-pressed=true]{background:#fff}

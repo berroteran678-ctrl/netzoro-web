@@ -7,25 +7,33 @@ function group(id,run){
 group('#color',(i,n)=>{const im=find('#shirt');im.src=['negro.webp','crema.webp','moka.webp'][i];im.alt='Franela EKO · '+n;selectWalk(i)})
 const link=i=>find('#send').href='https://wa.me/584148762790?text='+encodeURIComponent('Hola, NETZORO. Me interesa '+['un catálogo interactivo','un recorrido virtual','desarrollar software a medida'][i]+' para mi negocio. ¿Podemos conversar?')
 group('#topics',link);link(0)
-const movie=find('#look'),play=find('#play')
+const movie=find('#look')
 const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches
 let visible=false
-movie.muted=true
-movie.onplaying=()=>play.hidden=true
-function walk(){
- movie.play().catch(()=>{if(visible && movie.paused)play.hidden=false})
+movie.defaultMuted=movie.muted=true
+movie.playsInline=true
+function startLook(){
+ if(visible && !document.hidden && movie.paused && !movie.error){
+  movie.play().catch(()=>{}) // Retry on readiness or the next natural gesture.
+ }
 }
-play.onclick=walk
 function syncLook(){
- if(!visible||document.hidden){movie.pause();movie.currentTime=0;play.hidden=true;return}
- if(quiet)play.hidden=false
- else walk()
+ if(!visible || document.hidden){
+  movie.pause()
+  if(!visible && movie.currentTime>0)movie.currentTime=0
+  return
+ }
+ startLook()
 }
-new IntersectionObserver(([e])=>{
- visible=e.isIntersecting && e.intersectionRatio>=.12
+new IntersectionObserver(([entry])=>{
+ visible=entry.isIntersecting
  syncLook()
-},{threshold:.12}).observe(movie)
+},{threshold:[0,.1,.5]}).observe(movie)
 document.addEventListener('visibilitychange',syncLook)
+movie.addEventListener('canplay',startLook)
+for(const event of ['touchend','click','keydown']){
+ document.addEventListener(event,startLook,{passive:true})
+}
 
 const watch=new IntersectionObserver(entries=>entries.forEach(e=>{
  if(e.isIntersecting)e.target.classList.add('seen')

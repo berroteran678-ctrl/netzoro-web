@@ -65,6 +65,4 @@ article p{color:#f6e7d9c9}
  #itzo #look{width:100%;object-fit:cover;mask-image:none}
 }
 
-#itzo #play{left:auto;right:16px;top:16px;bottom:auto;transform:none;font-size:13px;gap:9px;background:#221610d9}
-#itzo #play::before{content:"";border:5px solid transparent;border-right:none;border-left:8px solid #fff}
 @media(max-width:700px){#itzo .white{height:172vw}}
