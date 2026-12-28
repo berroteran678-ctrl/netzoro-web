@@ -1,6 +1,6 @@
 const $=s=>document.querySelector(s),coast=$('#coast'),main=$('main'),bar=$('#bar'),modal=$('dialog'),names=['La costa','La piscina','El arco','Recepción'],stops=[0,71,167,231]
 let target=0,raf,drag=null,inView=false,run=true,queued=null
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches
+const calm=!new URLSearchParams(location.search).has('cine')&&matchMedia('(prefers-reduced-motion:reduce)').matches
 function updateCoast(i){
  target=i
  const chapter=stops.reduce((a,v,j)=>Math.abs(v-i)<Math.abs(stops[a]-i)?j:a,0)

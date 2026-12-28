@@ -74,7 +74,7 @@
    if(ended||!started)return
    if(!window.buildStudio){addEventListener('load',release,{once:true});return}
    ended=true;cancelAnimationFrame(frame);clearTimeout(timer);clearInterval(paint)
-   const closing=!reduced.matches && !film.error && film.currentTime>film.duration-.6
+   const closing=!film.error && film.currentTime>film.duration-.6
    if(!closing)film.pause()
    music(true)
    audio.hidden=false
@@ -98,13 +98,6 @@
    $('#wave').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')
  }
  const mark=start.querySelector('img'),word=start.querySelector('.signature span'),invite=start.querySelector('.invite')
- const reduced={matches:matchMedia('(prefers-reduced-motion: reduce)').matches}
- const effects=$('#effects')
- effects.hidden=!reduced.matches
- effects.querySelector('input').onchange=e=>{
-   reduced.matches=!e.target.checked
-   root.classList.toggle('cinematic',e.target.checked)
- }
  let frame
  function resetOpening(){
    cancelAnimationFrame(frame)
@@ -127,11 +120,9 @@
      const u=Math.min(1,t/.81)
      invite.style.opacity=1-ease(t/.17)
      word.style.opacity=1-ease(t/.32)
-     if(!reduced.matches){
-       word.style.transform='translateY('+(28*u)+'px) scale('+(1+.38*u)+')'
-       mark.style.transform='translateY('+(lift*ease(t/(mobile ? .46 : .62)))+'px) scale('+(1+.34*u+(scale-1.34)*u*u*(mobile?1:u))+')'
-       start.style.setProperty('--flare',String(ease((t-.24)/.31)*(1-ease((t-.55)/.24))))
-     }
+     word.style.transform='translateY('+(28*u)+'px) scale('+(1+.38*u)+')'
+     mark.style.transform='translateY('+(lift*ease(t/(mobile ? .46 : .62)))+'px) scale('+(1+.34*u+(scale-1.34)*u*u*(mobile?1:u))+')'
+     start.style.setProperty('--flare',String(ease((t-.24)/.31)*(1-ease((t-.55)/.24))))
      start.style.opacity=1-ease((t-(mobile ? .43 : .366))/(mobile ? .38 : .444))
      frame=requestAnimationFrame(draw)
    }
@@ -167,10 +158,10 @@
  film.ontimeupdate=()=>{
    if(!started||ended)return
    if(!bed&&film.currentTime>film.duration-3.5)music(true)
-   if(!reduced.matches&&film.currentTime>film.duration-.48)release()
+   if(film.currentTime>film.duration-.48)release()
  }
  audio.onclick=()=>{muted=!muted;soundIcon();if(!muted)unlock();music(bed)}
- start.onclick=()=>{if(started)return;effects.hidden=true;unlock();soundIcon();play()}
+ start.onclick=()=>{if(started)return;unlock();soundIcon();play()}
  document.addEventListener('visibilitychange',()=>{
    if(!started)return
    if(document.hidden){clearTimeout(timer);film.pause();engine?.suspend().catch(()=>{})}

@@ -8,7 +8,6 @@ group('#color',(i,n)=>{const im=find('#shirt');im.src=['negro.webp','crema.webp'
 const link=i=>find('#send').href='https://wa.me/584148762790?text='+encodeURIComponent('Hola, NETZORO. Me interesa '+['un catálogo interactivo','un recorrido virtual','desarrollar software a medida'][i]+' para mi negocio. ¿Podemos conversar?')
 group('#topics',link);link(0)
 const movie=find('#look')
-const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches&&!document.documentElement.classList.contains('cinematic')
 let visible=false
 movie.defaultMuted=movie.muted=true
 movie.playsInline=true
@@ -25,11 +24,6 @@ function syncLook(){
  }
  startLook()
 }
-const lookObserver=new IntersectionObserver(([entry])=>{
- if(tracking)return
- visible=entry.isIntersecting
- syncLook()
-},{threshold:[0,.1,.5]})
 document.addEventListener('visibilitychange',syncLook)
 movie.addEventListener('canplay',startLook)
 for(const event of ['touchend','click','keydown']){
@@ -40,7 +34,7 @@ const watch=new IntersectionObserver(entries=>entries.forEach(e=>{
  if(e.isIntersecting)e.target.classList.add('seen')
 }),{threshold:.06})
 document.querySelectorAll('section h2,.stage,.services,#contacto,article,.horizon').forEach(el=>watch.observe(el))
-if(!quiet) find('#color').addEventListener('click',ev=>{
+find('#color').addEventListener('click',ev=>{
  if(ev.target.matches('button'))find('#shirt').animate([{transform:'scale(1.09) rotate(-3deg)',filter:'brightness(1.28)'},{transform:'none',filter:'none'}],{duration:650,easing:'cubic-bezier(.15,.75,.2,1)'})
 })
 const walks=[...document.querySelectorAll('.walk')]
@@ -55,13 +49,7 @@ function selectWalk(i){
    v.play().catch(()=>{})
  })
 }
-walks.forEach(v=>v.onended=()=>{if(!quiet&&onStage&&v===walks[focusWalk]){v.currentTime=0;v.play().catch(()=>{})}})
-const ekoObserver=new IntersectionObserver(([e])=>{
- if(tracking)return
- onStage=e.isIntersecting
- if(onStage&&!quiet) selectWalk(focusWalk)
- else walks.forEach(v=>v.pause())
-},{threshold:.2})
+walks.forEach(v=>v.onended=()=>{if(onStage&&v===walks[focusWalk]){v.currentTime=0;v.play().catch(()=>{})}})
 const hotel=find('#brisa iframe')
 // One scroll timeline drives the light, camera, captions and video playback.
 const sequence=find('#sequence'), projects=find('#proyectos'), screen=sequence.firstElementChild
@@ -70,12 +58,10 @@ const contact=find('#contacto')
 const span=2.32
 const last=()=>sequence.offsetHeight-screen.offsetHeight
 find('header a[href="#contacto"]').addEventListener('click',e=>{
- if(!tracking)return
  e.preventDefault()
  window.scrollTo({top:scrollY+sequence.getBoundingClientRect().top+last(),behavior:'smooth'})
 })
-const tall=matchMedia('(min-height:560px)')
-let tracking=false, pending=0, lastHotel=null, lastProgress=-1
+let pending=0, lastHotel=null, lastProgress=-1
 const clamp=x=>Math.min(1,Math.max(0,x))
 function ramp(x,a,b){const n=clamp((x-a)/(b-a));return n*n*(3-2*n)}
 function layer(el,alpha,zoom,offset,caption,enabled){
@@ -129,37 +115,18 @@ function update(){
  signalHotel(view&&p>.8&&p<1.33&&box.bottom>box.height*.36)
 }
 function queue(){
- if(tracking){if(!pending)pending=requestAnimationFrame(update)}
- else hotelVisibility()
-}
-function hotelVisibility(){
- const bounds=hotel.getBoundingClientRect()
- const shown=Math.min(innerHeight,bounds.bottom)-Math.max(0,bounds.top)
- signalHotel(!document.hidden&&shown>Math.min(bounds.height,innerHeight)*.36)
+ if(!pending)pending=requestAnimationFrame(update)
 }
 function ready(){lastHotel=null;queue()}
-function layout(){
- tracking=!quiet&&tall.matches
- if(tracking)screen.append(contact)
- else {projects.after(contact);contact.inert=false}
- projects.classList.toggle('tracking',tracking)
- lastProgress=-1
- if(!tracking){
-   cancelAnimationFrame(pending);pending=0
-   for(const item of screen.children)item.inert=false
-   lookObserver.unobserve(movie);lookObserver.observe(movie)
-   ekoObserver.unobserve(find('#eko .stage'));ekoObserver.observe(find('#eko .stage'))
- }
- queue()
-}
+screen.append(contact)
+projects.classList.add('tracking')
 window.addEventListener('message',e=>{if(e.source===hotel.contentWindow&&e.origin===location.origin&&e.data?.brisaReady)ready()})
 window.addEventListener('scroll',queue,{passive:true})
 window.addEventListener('resize',queue)
 document.addEventListener('visibilitychange',queue)
 new ResizeObserver(queue).observe(sequence)
-tall.addEventListener('change',layout)
 hotel.onload=ready
-layout()
+queue()
  find('#brand').onclick=()=>find('#estudio').scrollIntoView()
  find('.filmLink').onclick=e=>{e.preventDefault();window.revisit()}
 }

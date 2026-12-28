@@ -14,9 +14,8 @@ h3{font-size:clamp(32px,4vw,70px);margin:4px 0 10px}article p{font:18px/1.45 Ari
 #contacto{background:linear-gradient(90deg,#0a0604ed,#130b0690),url(cobre.webp) center/cover;padding-block:11vw}
 #topics{position:static;transform:none;border:1px solid #66554e;width:fit-content;margin:30px 0 10px}#topics [aria-pressed=true]{background:#fff}
 @media(max-width:700px){section{padding-block:68px}nav{gap:14px}#home .copy{bottom:12%}.line{gap:24px}#home .art img{object-position:70% center}h1{font-size:16.7vw;margin:7px 0}.services{display:block;margin-top:32px}.grid{grid-template-columns:100%;gap:46px}.stage,.wide .stage{height:112vw;max-height:570px}article p{font-size:16px}.tools button{padding:0 11px;font-size:13px}.tools{gap:1px}#contacto{padding-block:95px}small{letter-spacing:.09em;font-size:10px}footer{letter-spacing:0}h2{margin-bottom:24px}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 @supports(animation-timeline:view()){
-@media(prefers-reduced-motion:no-preference){
+@media all{
 article,.services,#estudio p{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 28%}
 @keyframes rise{from{opacity:.25;transform:translateY(33px)}to{opacity:1;transform:translateY(0)}}
 }}
@@ -28,7 +27,7 @@ section:not(#home){height:auto}
 .stage .travel{position:absolute;inset:0;object-fit:cover;padding:0;opacity:0;transition:opacity .55s;pointer-events:none}
 .stage .travel.show{opacity:1}
 @media(min-width:850px){.wide .stage{height:min(74vh,60vw)}.stage .travel{object-fit:contain;background:#100c09b8;backdrop-filter:blur(20px)}}
-@media(prefers-reduced-motion:no-preference){
+@media all{
 #home .copy>*{animation:settle .95s cubic-bezier(.15,.83,.2,1) both}
 #home .copy small{animation-delay:2.21s}#home h1{animation-delay:2.32s}#home .line{animation-delay:2.52s}
 @keyframes settle{from{opacity:0;transform:translateY(42px);filter:blur(9px)}to{opacity:1;transform:none;filter:none}}
