@@ -47,7 +47,7 @@ article p{color:#f6e7d9c9}
 @media(prefers-reduced-motion:no-preference){
  #estudio:before{animation:driftScene 18s ease-in-out infinite alternate}
  @keyframes driftScene{from{transform:scale(1.04)}to{transform:scale(1.24) translateX(-4%)}}
- #site header,#estudio small,#estudio p{animation:settle 1.35s .24s both}
+ #site header nav,#estudio small,#estudio p{animation:settle 1.35s .24s both}
  #site h2.seen,#contacto.seen:before,article.seen h3,article.seen p,article.seen small{animation:settle 1.1s cubic-bezier(.15,.8,.2,1) both}
  #site article.seen p{animation-delay:.2s}
  .horizon.seen:before{animation:approach 12s both}
@@ -83,3 +83,13 @@ html:not(.screening) footer{padding-right:calc(5vw + 60px)}
 #start.depart .signature,#start.depart .invite{animation:none}
 #start.depart .signature img{will-change:transform;filter:none}
 #start.depart:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 65% 44%,#ffd398b5,#ef681d52 43%,transparent 80%);opacity:var(--flare,0)}
+
+#brand img{height:auto}
+#cinema.docking{transition:opacity 1.18s cubic-bezier(.48,0,.22,1)}
+#cinema.docking:after{content:"";position:absolute;left:var(--cx);top:var(--cy);width:var(--cw);height:var(--ch);transform:translate(-50%,-50%);background:black}
+#site.docking header{z-index:100;background:none}
+#site.docking header:before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(#060401dc,transparent);animation:headerShade 1.15s ease both}
+#site.docking #brand{pointer-events:none}
+#site.docking #brand img{will-change:transform}
+#site.docking header nav{animation:settle .85s .45s both}
+@keyframes headerShade{from{opacity:0}to{opacity:1}}

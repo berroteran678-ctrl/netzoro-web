@@ -34,11 +34,42 @@
    gain.gain.setTargetAtTime(on&&!muted?2.4:0,now,on && !muted ? 0.6 : 0.04)
    if(!on&&source){source.stop(now+.2);source=null}
  }
+ let flight
+ function clearFlight(){
+   flight?.cancel()
+   flight=null
+   cinema.classList.remove('docking')
+   $('#site').classList.remove('docking')
+ }
+ function flyToHeader(site){
+   // Bounds of the N in the 540 x 960 closing frame, accounting for object-fit.
+   const box=film.getBoundingClientRect()
+   const fit=getComputedStyle(film).objectFit==='cover'?Math.max:Math.min
+   const unit=fit(box.width/540,box.height/960)
+   const x=box.left+box.width/2, y=box.top+box.height/2-106*unit
+   const logo=$('#brand img')
+   const dest=logo.getBoundingClientRect()
+   if(!dest.width||!unit||!logo.animate)return false
+   const dx=x-dest.left-dest.width/2, dy=y-dest.top-dest.height/2
+   const scale=142*unit/dest.width
+   // Cover only the baked-in mark, leaving the closing text to dissolve.
+   for(const [key,value] of Object.entries({cx:x,cy:y,cw:152*unit,ch:132*unit})){
+     cinema.style.setProperty('--'+key,value+'px')
+   }
+   cinema.classList.add('docking')
+   site.classList.add('docking')
+   flight=logo.animate([
+     {transform:'translate('+dx+'px,'+dy+'px) scale('+scale+')'},
+     {transform:'translate(0,0) scale(1)'}
+   ],{duration:1350,easing:'cubic-bezier(.58,.02,.17,1)',fill:'both'})
+   return true
+ }
  function release(){
    if(ended||!started)return
    if(!window.buildStudio){addEventListener('load',release,{once:true});return}
    ended=true;cancelAnimationFrame(frame);clearTimeout(timer);clearInterval(paint)
-   film.pause()
+   const closing=!reduced.matches && !film.error && film.readyState>=2 && film.currentTime>film.duration-.6
+   if(!closing)film.pause()
    music(true)
    audio.hidden=false
    const site=$('#site')
@@ -49,10 +80,11 @@
    }
    root.classList.remove('screening')
    window.scrollTo({top:0,behavior:'instant'})
+   const flying=closing && flyToHeader(site)
    cinema.classList.add('exit')
    cinema.inert=true
    $('#estudio').focus({preventScroll:true})
-   fade=setTimeout(()=>{cinema.hidden=true},950)
+   fade=setTimeout(()=>{cinema.hidden=true;film.pause();clearFlight()},flying?1400:950)
  }
  function soundIcon(){
    film.muted=muted
@@ -119,7 +151,11 @@
  film.onended=release
  film.onerror=release
  film.onwaiting=watch
- film.ontimeupdate=()=>{if(started&&!ended&&!bed&&film.currentTime>film.duration-3.5)music(true)}
+ film.ontimeupdate=()=>{
+   if(!started||ended)return
+   if(!bed&&film.currentTime>film.duration-3.5)music(true)
+   if(!reduced.matches&&film.currentTime>film.duration-.48)release()
+ }
  audio.onclick=()=>{muted=!muted;soundIcon();if(!muted)unlock();music(bed)}
  start.onclick=()=>{if(started)return;unlock();soundIcon();play()}
  document.addEventListener('visibilitychange',()=>{
@@ -128,7 +164,7 @@
    else {unlock();if(!ended)play()}
  })
  window.revisit=()=>{
-   clearTimeout(fade)
+   clearTimeout(fade);clearFlight()
    unlock();music(false)
    $('#site').hidden=true;root.classList.add('screening')
    cinema.hidden=false;cinema.inert=false;cinema.classList.remove('exit')
