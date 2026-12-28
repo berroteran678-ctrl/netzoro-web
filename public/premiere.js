@@ -37,7 +37,7 @@
  function release(){
    if(ended||!started)return
    if(!window.buildStudio){addEventListener('load',release,{once:true});return}
-   ended=true;clearTimeout(timer);clearInterval(paint)
+   ended=true;cancelAnimationFrame(frame);clearTimeout(timer);clearInterval(paint)
    film.pause()
    music(true)
    audio.hidden=false
@@ -59,12 +59,45 @@
    audio.setAttribute('aria-label',muted?'Activar sonido':'Silenciar')
    $('#wave').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')
  }
+ const mark=start.querySelector('img'),word=start.querySelector('.signature span'),invite=start.querySelector('.invite')
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+ let frame
+ function resetOpening(){
+   cancelAnimationFrame(frame)
+   start.classList.remove('depart')
+   for(const item of [start,mark,word,invite])item.removeAttribute('style')
+   start.hidden=false
+ }
+ function approach(){
+   cancelAnimationFrame(frame)
+   if(start.hidden)return
+   start.classList.add('depart')
+   const box=mark.getBoundingClientRect()
+   const lift=start.clientHeight/2-box.top-box.height/2
+   const scale=Math.min(10,Math.max(5,start.clientWidth/box.width*1.24))
+   const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
+   function draw(){
+     const t=film.currentTime
+     if(t>=.81||ended){start.hidden=true;audio.hidden=false;return}
+     const u=Math.min(1,t/.81)
+     invite.style.opacity=1-ease(t/.17)
+     word.style.opacity=1-ease(t/.32)
+     if(!reduced.matches){
+       word.style.transform='translateY('+(28*u)+'px) scale('+(1+.38*u)+')'
+       mark.style.transform='translateY('+(lift*ease(t/.62))+'px) scale('+(1+.34*u+(scale-1.34)*u*u*u)+')'
+       start.style.setProperty('--flare',String(ease((t-.24)/.31)*(1-ease((t-.55)/.24))))
+     }
+     start.style.opacity=1-ease((t-.366)/.444)
+     frame=requestAnimationFrame(draw)
+   }
+   draw()
+ }
  function fallback(){
    if(ended||document.hidden)return
    clearTimeout(timer)
    started=false
    music(false)
-   start.hidden=false;audio.hidden=true
+   resetOpening();audio.hidden=true
  }
  function watch(){
    clearTimeout(timer)
@@ -78,7 +111,8 @@
    film.play().catch(fallback)
  }
  film.onplaying=()=>{
-   clearTimeout(timer);start.hidden=true;audio.hidden=false;soundIcon()
+   clearTimeout(timer);soundIcon()
+   if(!start.hidden&&!start.classList.contains('depart'))approach()
    clearInterval(paint)
    paint=setInterval(()=>{if(ctx&&film.readyState>=2)ctx.drawImage(film,0,0,40,64)},83)
  }
@@ -98,6 +132,6 @@
    unlock();music(false)
    $('#site').hidden=true;root.classList.add('screening')
    cinema.hidden=false;cinema.inert=false;cinema.classList.remove('exit')
-   ended=false;film.currentTime=0;soundIcon();play()
+   ended=false;resetOpening();audio.hidden=true;film.currentTime=0;soundIcon();play()
  }
 })()

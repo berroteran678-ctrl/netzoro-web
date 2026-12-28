@@ -79,3 +79,7 @@ article p{color:#f6e7d9c9}
 }
 #audio{position:fixed;z-index:102;bottom:calc(18px + env(safe-area-inset-bottom,0px));right:5vw;width:46px;height:46px;display:grid;place-items:center;background:#110b08b8;border:1px solid #ffdec747;border-radius:50%;color:white;backdrop-filter:blur(10px)}
 html:not(.screening) footer{padding-right:calc(5vw + 60px)}
+#start.depart{pointer-events:none;overflow:hidden;will-change:opacity}
+#start.depart .signature,#start.depart .invite{animation:none}
+#start.depart .signature img{will-change:transform;filter:none}
+#start.depart:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 65% 44%,#ffd398b5,#ef681d52 43%,transparent 80%);opacity:var(--flare,0)}
