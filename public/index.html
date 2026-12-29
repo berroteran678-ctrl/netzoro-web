@@ -8,8 +8,14 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 @media(max-width:700px){header,footer{padding:22px var(--pad)}nav{font-size:13px;gap:18px}nav a:last-child,.pill{padding:10px 14px}header img{width:35px}footer{font-size:9px}.copy{bottom:14%}h1{font-size:16.2vw}.line{align-items:start;gap:12px;flex-direction:column}.line button{margin-top:12px;font-size:14px}.work .art img{height:83%;object-position:center}#home .art img{object-position:56% center}.work h2{font-size:13vw}.work p{max-width:300px}#contacto h2{font-size:16vw}}
 </style>
 <meta name="description" content="Estudio digital en Margarita, Venezuela. Catálogos interactivos, recorridos virtuales y software a medida."><link rel="icon" href="logo.webp"><link rel="stylesheet" href="studio.css?v=18"><link rel="stylesheet" href="cine.css?v=18">
-<style>#cinema.docking:after{background:radial-gradient(ellipse,#030505 62%,transparent 75%);filter:blur(3px)}</style><body>
+<style>#cinema.docking:after{background:radial-gradient(ellipse,#030505 62%,transparent 75%);filter:blur(3px)}</style><style>
+#skipFilm{position:absolute;z-index:4;top:calc(16px + env(safe-area-inset-top,0px));right:max(5vw,env(safe-area-inset-right,0px));display:flex;align-items:center;gap:10px;min-height:44px;padding:0 16px;border:1px solid #ffdec75e;border-radius:30px;background:#100b08b8;color:#fff5eb;font:500 14px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;backdrop-filter:blur(8px)}
+#skipFilm:focus-visible{outline:2px solid #ffba86;outline-offset:3px}
+#skipFilm:hover{background:#24170fec}
+#cinema.skipped{transition-duration:.32s}
+</style><body>
 <div id="cinema" role="region" aria-label="Película de NETZORO">
+<button type="button" id="skipFilm">Saltar película<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 5-6 5M12 3v10"/></svg></button>
 <canvas id="glow" width="40" height="64" aria-hidden="true"></canvas>
 <video id="film" playsinline webkit-playsinline preload="auto" aria-label="Más allá de la pantalla · NETZORO"></video>
 <button id="start"><span class="signature"><img src="firma.webp" width="156" height="134" alt=""><span>NETZORO</span></span><span class="invite">Toca para comenzar</span></button>
@@ -51,7 +57,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    gain.gain.setTargetAtTime(on&&!muted?2.4:0,now,on && !muted ? 0.6 : 0.04)
    if(!on&&source){source.stop(now+.2);source=null}
  }
- let flight
+ let flight,skipped=false
  function clearFlight(){
    flight?.cancel()
    flight=null
@@ -91,7 +97,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    if(ended||!started)return
    if(!window.buildStudio){addEventListener('load',release,{once:true});return}
    ended=true;cancelAnimationFrame(frame);clearTimeout(timer);clearInterval(paint)
-   const closing=!film.error && film.currentTime>film.duration-1.85
+   const closing=!skipped && !film.error && film.currentTime>film.duration-1.85
    if(!closing)film.pause()
    music(true)
    audio.hidden=false
@@ -107,7 +113,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    cinema.classList.add('exit')
    cinema.inert=true
    $('#estudio').focus({preventScroll:true})
-   fade=setTimeout(()=>{cinema.hidden=true;film.pause();clearFlight()},flying?(innerWidth<=700?1900:1400):950)
+   fade=setTimeout(()=>{cinema.hidden=true;film.pause();clearFlight()},flying?(innerWidth<=700?1900:1400):skipped?340:950)
  }
  function soundIcon(){
    film.muted=muted
@@ -164,6 +170,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    film.play().catch(fallback)
  }
  film.onplaying=()=>{
+   if(skipped){film.pause();return}
    clearTimeout(timer);soundIcon()
    if(!start.hidden&&!start.classList.contains('depart'))approach()
    clearInterval(paint)
@@ -178,7 +185,15 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    if(film.currentTime>film.duration-1.65)release()
  }
  audio.onclick=()=>{muted=!muted;soundIcon();if(!muted)unlock();music(bed)}
- start.onclick=()=>{if(started)return;unlock();soundIcon();play()}
+ $('#skipFilm').onclick=()=>{
+   if(ended||skipped)return
+   skipped=true;started=true
+   cinema.classList.add('skipped')
+   film.pause();loading?.abort();soundIcon()
+   release()
+   if(!muted)unlock()
+ }
+ start.onclick=()=>{if(started||ended)return;unlock();soundIcon();if(film.src)play();else prepare(true)}
  document.addEventListener('visibilitychange',()=>{
    if(!started)return
    if(document.hidden){clearTimeout(timer);film.pause();engine?.suspend().catch(()=>{})}
@@ -189,27 +204,38 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    unlock();music(false)
    $('#site').hidden=true;root.classList.add('screening')
    cinema.hidden=false;cinema.inert=false;cinema.classList.remove('exit')
-   ended=false;resetOpening();audio.hidden=true;film.currentTime=0;soundIcon();play()
+   ended=false;started=false;skipped=false;cinema.classList.remove('skipped')
+   resetOpening();audio.hidden=true;soundIcon()
+   if(film.src){film.currentTime=0;play()}else prepare(true)
  }
+let loading
+ async function prepare(replay=false){
+   const msg=start.querySelector('.invite'),controller=new AbortController()
+   loading=controller
+   start.disabled=true;msg.textContent='Preparando película…'
+   let next=0,done=0,parts=[]
+   async function get(){
+     while(next<16&&!controller.signal.aborted){
+       const i=next++,r=await fetch('mas43/'+String(i).padStart(2,'0')+'.bin',{signal:controller.signal})
+       if(!r.ok)throw Error()
+       parts[i]=await r.arrayBuffer()
+       if(controller.signal.aborted)return
+       msg.textContent='Preparando película · '+Math.round(++done*100/16)+'%'
+     }
+   }
+   try{
+     await Promise.all(Array.from({length:5},get))
+     if(controller.signal.aborted)return
+     film.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))
+     msg.textContent='Toca para comenzar';start.disabled=false
+     if(replay&&!ended)play()
+   }catch(e){
+     if(controller.signal.aborted)return
+     controller.abort();msg.textContent='No cargó · Toca para reintentar';start.disabled=false
+   }
+ }
+ prepare()
 })()
-</script>
-<script>
-(async()=>{
- const btn=document.getElementById('start'), msg=btn.querySelector('.invite'),film=document.getElementById('film');
- btn.disabled=true;msg.textContent='Preparando película…';
- try{
- let next=0,done=0,parts=[];
- async function get(){while(next<16){
- let i=next++,r=await fetch('mas43/'+String(i).padStart(2,'0')+'.bin');
- if(!r.ok)throw Error();
- parts[i]=await r.arrayBuffer();
- msg.textContent='Preparando película · '+Math.round(++done*100/16)+'%';
- }}
- await Promise.all(Array.from({length:5},get));
- film.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}));
- msg.textContent='Toca para comenzar';btn.disabled=false;
- }catch(e){msg.textContent='No cargó · Toca para reintentar';btn.disabled=false;btn.onclick=()=>location.reload()}
-})();
 </script><template id="pages"><header><button id="brand" aria-label="Volver al inicio"><img src="firma.webp" width="720" height="620" alt="NETZORO"></button><nav><a class="filmLink" href="#roll">Película</a><a href="#estudio">Estudio</a><a href="#proyectos">Proyectos</a><a href="#contacto">Hablemos</a></nav></header>
 <main>
 <section id="estudio" tabindex="-1"><h1 class="sr">NETZORO</h1><small>El estudio   /   Margarita, Venezuela</small><h2>De Margarita<br><em>para tu marca.</em></h2><p>Somos un equipo de tres en Margarita. Diseñamos y programamos sitios que llevan al teléfono lo que tus clientes disfrutan en persona, desde probar una combinación de ropa hasta elegir una habitación frente al mar.</p><div class="services"><div>Catálogos interactivos</div><div>Recorridos virtuales</div><div>Software a medida</div></div></section>
