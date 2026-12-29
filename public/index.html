@@ -15,7 +15,10 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 #cinema.skipped{transition-duration:.32s}
 </style><style>
 #site .tracking .screen #itzo .white{background:linear-gradient(#ebc1a8,#f5ceb4 62%,#ecc1a7 82%,#f5d4bc)}
-#itzo canvas{position:absolute;left:50%;top:calc(50% - 24px);inset-inline-end:auto;bottom:auto;pointer-events:none;mask-image:linear-gradient(transparent,black 10% 94%,transparent)}
+#itzo .stage{container-type:size}
+#site #itzo .stage .crossing{position:absolute;inset:0 0 54px;margin:auto;width:min(100%,(100cqh - 54px)*.75);height:auto;aspect-ratio:3/4;max-height:calc(100% - 54px);object-fit:contain;padding:0;pointer-events:none;mask-image:linear-gradient(transparent,black 7% 94%,transparent);transform:none;mix-blend-mode:normal}
+#site #itzo .stage video.crossing{opacity:0;z-index:2}
+#site #itzo .stage video.running{opacity:1}
 .runBar{position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#372015;background:#fff6ecaa;border:1px solid #fff7ed99;border-radius:40px;backdrop-filter:blur(10px)}
 #itzo .runBar button{display:grid;place-items:center;width:46px;height:44px;cursor:pointer;color:inherit;background:none;font:22px Arial;border:0;touch-action:manipulation}
 #runLabel{min-width:118px;text-align:center;text-transform:uppercase;font:600 11px system-ui;letter-spacing:.11em}
@@ -282,4 +285,4 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 </main><footer>NETZORO · MARGARITA, VE<a href="#estudio">Volver arriba</a></footer>
 </template>
 <div id="site" hidden></div>
-<script src="studio49.js"></script></body></html>
+<script src="studio50.js"></script></body></html>
