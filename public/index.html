@@ -215,12 +215,12 @@ let loading
    start.disabled=true;msg.textContent='Preparando película…'
    let next=0,done=0,parts=[]
    async function get(){
-     while(next<16&&!controller.signal.aborted){
-       const i=next++,r=await fetch('mas43/'+String(i).padStart(2,'0')+'.bin',{signal:controller.signal})
+     while(next<19&&!controller.signal.aborted){
+       const i=next++,r=await fetch('vida44/'+String(i).padStart(2,'0')+'.bin',{signal:controller.signal})
        if(!r.ok)throw Error()
        parts[i]=await r.arrayBuffer()
        if(controller.signal.aborted)return
-       msg.textContent='Preparando película · '+Math.round(++done*100/16)+'%'
+       msg.textContent='Preparando película · '+Math.round(++done*100/19)+'%'
      }
    }
    try{
