@@ -27,22 +27,19 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 .foodTitle{position:absolute;top:6%;font:700 clamp(23px,6cqh,52px) Man;color:#fff0d7;letter-spacing:-.04em}
 .foodTitle i{display:inline;background:none;box-shadow:none;margin:0;font:italic 1em Georgia;color:#ffad6e}
 #burger{border:0;background:none;position:relative;display:block;cursor:pointer;width:min(92cqw,70cqh);aspect-ratio:1;transform-style:preserve-3d;transform:translateY(-1%) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg));transition:transform .42s ease;touch-action:pan-y}
-#burger i{border-radius:0;box-shadow:none;margin:0;display:block;position:absolute;left:0;top:50%;width:100%;height:150%;background:url(doble.webp) center/100% 100% no-repeat;transform:translateY(calc(-50% + var(--y))) translateZ(var(--z)) rotate(var(--r,0deg));transition:transform .85s cubic-bezier(.25,.9,.24,1.08),opacity .35s;pointer-events:none}
-#burger i:nth-child(1){clip-path:inset(0 0 71%);--y:13%;--z:22px;z-index:4}
-#burger i:nth-child(2){clip-path:inset(29% 0 44%);--y:1.5%;--z:30px;z-index:3}
-#burger i:nth-child(3){clip-path:inset(56% 0 21%);--y:-11%;--z:19px;z-index:2}
-#burger i:nth-child(4){clip-path:inset(79% 0 0);--y:-22.5%;--z:6px}
-#burger.single i:nth-child(3){opacity:0;--y:0%;--r:9deg}
-#burger.single i:nth-child(1){--y:18%}
-#burger.single i:nth-child(2){--y:6.5%}
-#burger.single i:nth-child(4){--y:-26.5%}
-#burger.open i:nth-child(1){--y:4%;--r:-5deg}
-#burger.open i:nth-child(2){--y:0%;--r:3deg}
-#burger.open i:nth-child(3){--y:-4%;--r:-3deg}
-#burger.open i:nth-child(4){--y:-7%}
-#burger.open.single i:nth-child(2){--y:8%}
-.kitchen:has(.open) #burger{width:min(89cqw,52cqh)}
-#chill #burger{transition:width .8s ease,transform .5s}
+#proyectos.tracking #sequence{height:865svh}
+#itzo .stage{touch-action:pan-y}
+#chill #burger{width:min(91cqw,65cqh);transform:translateY(-1%) rotateY(var(--ry,0deg)) rotateX(var(--rx,0deg)) scale(var(--size,1));transition:transform .12s linear}
+#burger i{border-radius:0;box-shadow:none;margin:0;display:block;position:absolute;left:0;top:50%;width:100%;height:150%;background:url(doble.webp) center/100% 100% no-repeat;transform:translateY(calc(-50% + var(--y) + var(--travel)*var(--lift,0))) translateZ(var(--z)) rotate(calc(var(--tilt)*var(--lift,0)));transition:transform .09s linear,opacity .3s;pointer-events:none}
+#burger i:nth-child(1){clip-path:inset(0 0 71%);--y:13%;--travel:-12%;--tilt:-5deg;--z:22px;z-index:4}
+#burger i:nth-child(2){clip-path:inset(29% 0 44%);--y:1.5%;--travel:-1.5%;--tilt:3deg;--z:30px;z-index:3}
+#burger i:nth-child(3){clip-path:inset(56% 0 21%);--y:-11%;--travel:10%;--tilt:-3deg;--z:19px;z-index:2}
+#burger i:nth-child(4){clip-path:inset(79% 0 0);--y:-22.5%;--travel:20%;--tilt:2deg;--z:6px}
+#burger.single i:nth-child(3){opacity:0}
+#burger.single i:nth-child(1){--y:18%;--travel:-16%}
+#burger.single i:nth-child(2){--y:6.5%;--travel:3%}
+#burger.single i:nth-child(4){--y:-26.5%;--travel:21%}
+#chill #burger.manual,#burger.manual i{transition:transform .62s cubic-bezier(.2,.75,.24,1),opacity .32s}
 .choices{display:flex;position:absolute;bottom:4%;gap:3px;border-radius:36px;padding:4px;background:#0c0907db;border:1px solid #ffffff47;z-index:7}
 .choices button{color:#fff7ee;border-radius:30px;font:500 clamp(12px,1.7cqh,16px) system-ui;min-height:44px;padding:0 clamp(10px,3cqw,22px);cursor:pointer;background:transparent;border:none;white-space:nowrap;touch-action:manipulation}
 .choices button[aria-pressed=true]{background:#ff8846;color:#130904}
@@ -269,14 +266,14 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 <section id="proyectos"><small>Portafolio   /   Demos interactivas</small><h2>En tus <em>manos.</em></h2>
 <div class="grid"><div id="sequence"><div class="screen">
 <article id="eko"><div class="stage"><div class="runway"><div class="word" aria-hidden="true">EKO</div><video class="walk front" muted playsinline preload="none" poster="carbon.webp" src="carbon.mp4" aria-hidden="true"></video><video class="walk " muted playsinline preload="none" poster="ivory.webp" src="ivory.mp4" aria-hidden="true"></video><video class="walk " muted playsinline preload="none" poster="coffee.webp" src="coffee.mp4" aria-hidden="true"></video></div><img src="negro.webp" alt="Franela EKO negra" id="shirt"><div class="tools" id="color"><button aria-pressed="true">Negro</button><button>Marfil</button><button>Café</button></div></div><small>Moda interactiva</small><h3>EKO</h3><p>Toca un color para ver la franela en el gancho y en movimiento.</p></article>
-<article id="itzo"><div class="stage white" role="group" aria-label="Pasarela de ITZO"><div class="runBar"><button id="prevRun" aria-label="Look anterior">←</button><span id="runLabel">02 / Negro</span><button id="nextRun" aria-label="Look siguiente">→</button></div></div><small>Pasarela digital</small><h3>ITZO</h3><p>Tres looks en movimiento. Toca las flechas para cambiar de prenda.</p></article>
+<article id="itzo"><div class="stage white" role="group" aria-label="Pasarela de ITZO"><div class="runBar"><button id="prevRun" aria-label="Look anterior">←</button><span id="runLabel">02 / Negro</span><button id="nextRun" aria-label="Look siguiente">→</button></div></div><small>Pasarela digital</small><h3>ITZO</h3><p>Tres looks en movimiento. Desliza a los lados o toca las flechas para cambiar de look.</p></article>
 <div class="horizon" aria-hidden="true"></div><article class="wide" id="brisa"><small>Hotel conceptual</small><h3>Brisa</h3><p>Del mar a tu habitación. Elige el piso 2 y entra a la suite 204 para recorrerla por dentro.</p><div class="stage"><iframe title="Recorrido interactivo del hotel Brisa" loading="lazy" data-src="brisa/index.html?cine=18" allow="autoplay"></iframe></div></article>
 
 <article id="chill"><div class="stage"><div class="kitchen">
 <div class="foodTitle">CHILL <i>Margarita</i></div>
 <button id="burger" aria-label="Separar o juntar los ingredientes" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
 <div class="choices" id="portions"><button aria-pressed="false">Sencilla</button><button aria-pressed="true">Doble</button><button id="explode" aria-pressed="false">Ver capas</button></div>
-</div></div><small>Restaurantes</small><h3>Chill Margarita</h3><p>Elige una sencilla o una doble. Toca la hamburguesa para descubrir sus ingredientes.</p></article>
+</div></div><small>Restaurantes</small><h3>Chill Margarita</h3><p>Desliza para separar los ingredientes y volver a juntarlos. Elige sencilla o doble.</p></article>
 <article id="cargo"><div class="stage"><img alt="" src="embarque.webp"><video id="buque" muted playsinline preload="none" aria-hidden="true"></video><div class="marine">
 <div class="routes choices"><button aria-pressed="true">Shanghái → La Guaira</button><button aria-pressed="false">Yantian → Puerto Cabello</button></div>
 <canvas id="earth" aria-label="Buques en rutas simuladas de China a Venezuela"></canvas>
@@ -285,4 +282,4 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 </main><footer>NETZORO · MARGARITA, VE<a href="#estudio">Volver arriba</a></footer>
 </template>
 <div id="site" hidden></div>
-<script src="studio48.js"></script></body></html>
+<script src="studio49.js"></script></body></html>
