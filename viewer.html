@@ -1,0 +1,47 @@
+<!doctype html><html lang="es"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>NETZORO · Recibidor 07</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#191713;color:#fffaf2;font:14px system-ui;overflow:hidden;touch-action:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+header,footer{position:fixed;left:0;right:0;display:flex;align-items:center;justify-content:space-between;padding:20px;gap:8px}
+header{top:0;background:linear-gradient(#0009,transparent);padding-top:max(22px,env(safe-area-inset-top))}
+footer{bottom:0;flex-direction:column;background:linear-gradient(transparent,#000a);padding-bottom:max(24px,env(safe-area-inset-bottom))}
+b{letter-spacing:.15em;font-size:12px}button,a{color:inherit;text-decoration:none;background:#161514d9;border:1px solid #fff6;border-radius:28px;padding:12px 17px;font:inherit}a{font-size:12px}
+button{cursor:pointer}#next{background:#ffe1a1;color:#20180e}#load{position:fixed;top:45%;left:50%;transform:translate(-50%,-50%);width:min(85vw,350px);background:#191713ed;border-radius:20px;padding:24px;text-align:center}progress{accent-color:#ffe1a1;width:100%}small{text-shadow:0 1px 4px #000}#buttons{display:flex;align-items:center;gap:12px}
+[hidden]{display:none!important}#backup{display:inline-block;margin-top:14px}
+</style>
+<canvas id="canvas3d"></canvas>
+<header><b>NETZORO / 07</b><a href="https://spline.design/" target="_blank" rel="noopener">Built with Spline</a></header>
+<section id="load"><p id="msg">Abriendo el recibidor…</p><progress></progress><a id="backup" href="SPLINE_ORIGINAL" hidden>Abrir en Spline ↗</a></section>
+<footer hidden><small id="tip">Desliza hacia arriba para avanzar</small><div id="buttons"><button id="prev">Retroceder</button><button id="next">Avanzar</button></div></footer>
+<script type="module">
+const $=id=>document.querySelector(id),cv=$('canvas'),msg=$('#msg'),load=$('#load'),footer=$('footer')
+const timer=setTimeout(()=>{$('#backup').hidden=false},15000)
+function fail(e){console.error(e);load.hidden=false;footer.hidden=true;msg.textContent='No se pudo cargar el 3D. Prueba con Chrome o Safari.';$('progress').hidden=true;$('#backup').hidden=false}
+cv.addEventListener('webglcontextlost',fail)
+async function boot(){
+ const [res,{Application}]=await Promise.all([fetch('./entrada.bin'),import('./build/runtime.js')])
+ if(!res.ok)throw Error('HTTP '+res.status)
+ const data=await res.arrayBuffer()
+ msg.textContent='Preparando la cámara…'
+ const app=new Application(cv,{htmlContentMode:'inline'})
+ await app.start(data)
+ clearTimeout(timer);load.hidden=true;footer.hidden=false
+ let pos=0,goal=0,job=0,startY=0,origin=0
+ function step(){
+ job=0;const d=Math.sign(goal-pos);if(!d)return
+ pos+=d
+ cv.dispatchEvent(new WheelEvent('wheel',{bubbles:true,cancelable:true,deltaY:100*d,clientX:innerWidth/2,clientY:innerHeight/2}))
+ $('#tip').textContent=pos+' %'
+ if(goal!==pos)job=requestAnimationFrame(step)
+ }
+ function go(n){goal=Math.max(0,Math.min(100,Math.round(n)));if(!job)job=requestAnimationFrame(step)}
+ $('#prev').onclick=()=>go(goal-20);$('#next').onclick=()=>go(goal+20)
+ window.addEventListener('touchstart',e=>{startY=e.touches[0].clientY;origin=goal},{capture:true})
+ window.addEventListener('touchmove',e=>{if(e.touches.length!==1)return;e.preventDefault();go(origin+(startY-e.touches[0].clientY)/14)},{passive:false,capture:true})
+ window.addEventListener('wheel',e=>{if(e.isTrusted){e.preventDefault();e.stopImmediatePropagation();go(goal+Math.sign(e.deltaY)*4)}},{passive:false,capture:true})
+}
+boot().catch(fail)
+</script></html>
