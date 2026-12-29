@@ -1,0 +1,53 @@
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#142621"><title>Brisa · Isla de Margarita</title>
+<style>
+@font-face{font-family:Brisa;src:url(brisa.ttf)}*{box-sizing:border-box}body{margin:0;overflow:hidden;background:#122420;color:#fff9ed;font:11px Arial,sans-serif;letter-spacing:.19em;user-select:none;touch-action:none;-webkit-user-select:none}
+main{position:fixed;inset:0;cursor:grab;overflow:hidden}main:active{cursor:grabbing}video{width:100%;height:100%;object-fit:cover;background:center/cover url(start.webp);display:block}#veil{position:absolute;inset:0;background:linear-gradient(#10222270,transparent 26%,transparent 57%,#0a1c1bba 100%);pointer-events:none}
+header,footer,.brand,.gesture{position:absolute;left:7%;right:7%;display:flex;align-items:center;justify-content:space-between}header{top:calc(24px + env(safe-area-inset-top));font-size:10px}.brand{top:12%;flex-direction:column;text-shadow:0 1px 24px #17120066}.brand h1{font:normal min(24vw,13vh)/.95 Brisa,serif;letter-spacing:-.06em;margin:0 0 12px}.brand span{letter-spacing:.34em;font-size:10px}
+button{color:inherit;font:inherit;letter-spacing:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:2px solid #fff}svg{fill:none;stroke:currentColor;stroke-width:1.25}#list{display:flex;align-items:center;gap:10px;height:44px;font-size:10px}
+footer{bottom:calc(22px + env(safe-area-inset-bottom));display:block}.base{display:flex;justify-content:space-between;align-items:center}#title{font:normal clamp(34px,10vw,52px)/1 Brisa,serif;letter-spacing:-.04em;margin:8px 0}#jump{border:1px solid #fff9ed99;border-radius:50%;width:52px;height:52px;display:grid;place-items:center}#jump:hover{background:#fffae934}#bar{height:44px;width:100%;position:relative;display:flex;align-items:center;touch-action:none}#bar:before,#fill{height:1px;background:#ffffff64;width:100%;content:''}#fill{background:#fff;position:absolute;left:0;width:0}#bar i{position:absolute;border-radius:50%;width:5px;height:5px;background:#f7eee5;transform:translateX(-50%)}#bar b{position:absolute;border:1px solid #fff;border-radius:50%;width:15px;height:15px;transform:translateX(-50%);background:#fff4}
+.gesture{position:static;justify-content:center;font-size:9px;min-height:20px;letter-spacing:.22em;gap:9px}#error{position:absolute;top:48%;left:12%;right:12%;background:#172921;padding:20px;line-height:1.6}dialog{background:#152e2a;color:inherit;border:none;width:min(91%,440px);padding:26px;border-radius:3px}dialog::backdrop{background:#06151580;backdrop-filter:blur(7px)}dialog button{display:flex;width:100%;justify-content:space-between;align-items:center;padding:16px 0}nav button{border-top:1px solid #fff4;font:32px Brisa;letter-spacing:0}small{font:11px Arial;letter-spacing:.2em}#close{margin-bottom:18px}#close strong{font:26px Arial}nav button:hover{color:#ecbb89}
+@media(min-aspect-ratio:4/5){main{background:radial-gradient(ellipse at center,#39554b,#0e201f)}video{width:56.25dvh;margin:auto}#veil{background:linear-gradient(90deg,#0c24224a,transparent 30% 70%,#0c24224a)}.brand,footer{width:calc((100vw - 56.25dvh)/2);left:0;right:auto;text-align:center}.brand{top:50%;transform:translateY(-50%)}.brand h1{font-size:min(8vw,14vh)}.brand span{font-size:clamp(7px,.75vw,12px);letter-spacing:.2em}footer{right:0;left:auto;bottom:45%;transform:translateY(50%);padding:0 3vw}.base{text-align:left}#title{font-size:3.3vw}header{left:3%;right:3%}#jump{width:3.5vw;height:3.5vw}.gesture{font-size:clamp(7px,.68vw,11px);letter-spacing:.1em}}
+@media(max-height:520px){header{top:6px}.gesture{font-size:8px}#jump{width:32px;height:32px}}
+</style><link rel="stylesheet" href="rooms.css"><link rel="stylesheet" href="floors.css"><link rel="preload" href="cut.webp" as="image">
+<link rel="stylesheet" href="tour.css">
+<main><video id="coast" muted playsinline preload="metadata" poster="start.webp" src="llegada.mp4" aria-label="Recorrido del hotel Brisa desde el Caribe hasta la recepción"></video><div id="veil"></div>
+<header><svg viewBox="0 0 54 46" width="49" aria-label="Brisa"><path d="M3 30Q15 25 27 30T51 30M3 36Q15 31 27 36T51 36M14 27A13 13 0 0 1 40 27M27 2V10M15 5L19 12M39 5L35 12M6 14L12 17M48 14L42 17M2 23L9 24M52 23L45 24"/></svg><button class="stay" onclick="choice()">ELEGIR PISO</button><button id="list">ESPACIOS <svg width="25" height="14"><path d="M0 4H25M7 10H25"/></svg></button></header>
+<div class="brand"><h1>Brisa</h1><span>ISLA DE MARGARITA</span></div>
+<footer><div class="base"><div><span id="num">01 / 04</span><div id="title" aria-live="polite">La costa</div></div><button id="jump" aria-label="Ir a la piscina"><svg width="24" height="24"><path d="M12 2V22M4 14L12 22L20 14"/></svg></button></div>
+<div id="bar" role="slider" aria-label="Posición en el recorrido" tabindex="0" aria-valuemin="0" aria-valuemax="231" aria-valuenow="0"><div id="fill"></div><i style="left:0"></i><i style="left:30.74%"></i><i style="left:72.29%"></i><i style="left:100%"></i><b></b></div>
+<div class="gesture" id="hint">DESLIZA LA BARRA</div></footer>
+<button hidden id="error">No se pudo cargar una parte del recorrido. Toca para reintentar.</button></main>
+<dialog><button id="close">ESPACIOS <strong>×</strong></button><nav></nav><button onclick="choice()">ELEGIR PISO Y HABITACIÓN ↗</button><p>NETZORO · HOTEL CONCEPTUAL</p></dialog>
+<script src="coast.js?v=18"></script>
+<section id="rooms" hidden>
+<div id="elevation" hidden>
+<div id="facade">
+<div id="view"><div id="building"><div id="cutaway"></div></div></div>
+<div class="mast"><small>ISLA DE MARGARITA</small><h2>Elige tu piso</h2></div>
+</div>
+<div id="panel">
+<div id="levels" role="group" aria-label="Seleccionar piso"></div>
+<div id="plan" aria-live="polite"><h2></h2><span></span></div>
+<div class="rule">ELIGE TU HABITACIÓN</div>
+<div id="numbers"></div>
+<button id="compare" onclick="compareRooms()">Comparar habitaciones &nbsp; ↗</button>
+</div>
+</div>
+<div class="roomhead"><button onclick="leave()">← &nbsp; RECORRIDO</button><span>Brisa</span><button onclick="choice()" id="backlist">VER PISOS</button></div>
+<div id="choices"><h2>Habitaciones</h2><div id="grid"></div></div>
+<article id="suite" hidden><div id="scene"></div>
+<div id="description"><div class="switch"><button aria-label="Habitación anterior" onclick="stepRoom(-1)">‹</button><span id="which"></span><button aria-label="Habitación siguiente" onclick="stepRoom(1)">›</button></div>
+<h2 id="rname"></h2><p id="info"></p><p id="more"></p>
+<button class="cta" id="openbook" onclick="booking()"></button><small>DEMO · TARIFAS ILUSTRATIVAS</small></div></article>
+</section>
+<dialog id="book"><button class="exit" aria-label="Cerrar" onclick="bookEl.close()">×</button>
+<small>BRISA &nbsp; / &nbsp; RESERVA DE PRUEBA</small><h2 id="bookname"></h2>
+<form id="dates">
+<label>Llegada<input type="date" required id="from"></label>
+<label>Salida<input type="date" required id="to"></label>
+<label>Huéspedes<select id="people"><option value="1">1 huésped</option><option value="2" selected>2 huéspedes</option></select></label>
+<div id="sum" aria-live="polite"></div>
+<p>Hotel ficticio. Esta simulación no realiza cobros ni reserva una habitación real.</p>
+<button class="cta">Simular reserva →</button></form>
+<div id="receipt" hidden><h3>Simulación completada</h3><p id="summary"></p><p>No se hizo una reserva real ni se enviaron datos.</p><button class="cta" onclick="bookEl.close();leave();go(0)">Volver a la costa</button><button onclick="bookEl.close();choice()">Ver otras habitaciones</button></div></dialog>
+<script src="rooms52.js"></script><script src="floors52.js"></script><script src="tour52.js"></script><style>body,#tour{touch-action:pan-y}#rooms{overscroll-behavior:auto}#bar{cursor:ew-resize}#hint{cursor:pointer}#coast{cursor:pointer}#list{letter-spacing:.08em}.stay{margin-right:10px;padding:0 11px}@media(max-width:360px){header{left:3%;right:3%}.roomhead span{font-size:28px}.roomhead button{font-size:9px;letter-spacing:.1em}}</style></html>
