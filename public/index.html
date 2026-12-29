@@ -17,8 +17,8 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 #site .tracking .screen #itzo .white{background:linear-gradient(#ebc1a8,#f5ceb4 62%,#ecc1a7 82%,#f5d4bc)}
 #itzo .stage{container-type:size}
 #site #itzo .stage .crossing{position:absolute;inset:0 0 54px;margin:auto;width:min(100%,(100cqh - 54px)*.75);height:auto;aspect-ratio:3/4;max-height:calc(100% - 54px);object-fit:contain;padding:0;pointer-events:none;mask-image:linear-gradient(transparent,black 7% 94%,transparent);transform:none;mix-blend-mode:normal}
-#site #itzo .stage video.crossing{opacity:0;z-index:2}
-#site #itzo .stage video.running{opacity:1}
+#site #itzo .stage canvas.crossing{opacity:0;z-index:2;position:absolute;display:block}
+#site #itzo .stage canvas.running{opacity:1}
 .runBar{position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#372015;background:#fff6ecaa;border:1px solid #fff7ed99;border-radius:40px;backdrop-filter:blur(10px)}
 #itzo .runBar button{display:grid;place-items:center;width:46px;height:44px;cursor:pointer;color:inherit;background:none;font:22px Arial;border:0;touch-action:manipulation}
 #runLabel{min-width:118px;text-align:center;text-transform:uppercase;font:600 11px system-ui;letter-spacing:.11em}
@@ -75,17 +75,33 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    if(!engine){
      const AudioEngine=window.AudioContext||window.webkitAudioContext
      if(!AudioEngine)return
-     engine=new AudioEngine()
+     engine=new AudioEngine({latencyHint:"playback"})
      gain=engine.createGain()
      gain.gain.value=0
      gain.connect(engine.destination)
      fetch('fondo.mp3').then(r=>r.arrayBuffer()).then(b=>engine.decodeAudioData(b)).then(data=>{
-       buffer=data
+       // Crossfade the end into the steady part after the quiet intro.
+       const cut=Math.round(data.sampleRate*4.8),over=Math.round(data.sampleRate*1.5)
+       const len=data.length-cut-over
+       buffer=engine.createBuffer(data.numberOfChannels,len,data.sampleRate)
+       for(let c=0;c<data.numberOfChannels;c++){
+         const src=data.getChannelData(c),out=buffer.getChannelData(c)
+         out.set(src.subarray(cut+over))
+         for(let i=0;i<over;i++){
+           const angle=i/over*Math.PI/2,j=len-over+i
+           out[j]=out[j]*Math.cos(angle)+src[cut+i]*Math.sin(angle)
+         }
+       }
        if(bed)music(true)
      }).catch(()=>{})
    }
    if(engine.state!=='running')engine.resume().catch(()=>{})
+   if(!engine.onstatechange)engine.onstatechange=()=>{
+     if(!document.hidden&&engine.state==='interrupted')engine.resume().catch(()=>{})
+   }
  }
+ window.addEventListener('pageshow',()=>{if(started&&!document.hidden)unlock()})
+ document.addEventListener('pointerdown',()=>{if(started&&engine&&engine.state!=='running')unlock()},{passive:true})
  function music(on){
    bed=on
    if(!gain||!buffer)return
@@ -157,7 +173,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    cinema.classList.add('exit')
    cinema.inert=true
    $('#estudio').focus({preventScroll:true})
-   fade=setTimeout(()=>{cinema.hidden=true;film.pause();clearFlight()},flying?(innerWidth<=700?1900:1400):skipped?340:950)
+   fade=setTimeout(()=>{cinema.hidden=true;if(!closing)film.pause();clearFlight()},flying?(innerWidth<=700?1900:1400):skipped?340:950)
  }
  function soundIcon(){
    film.muted=muted
@@ -221,7 +237,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 
    if(!start.hidden&&!start.classList.contains('depart'))approach()
    clearInterval(paint)
-   paint=setInterval(()=>{if(ctx&&film.readyState>=2)ctx.drawImage(film,0,0,40,64)},83)
+   if(innerWidth/innerHeight>.625)paint=setInterval(()=>{if(ctx&&film.readyState>=2&&!film.paused)ctx.drawImage(film,0,0,40,64)},200)
  }
  film.onended=release
  film.onerror=()=>{if(!skipped)release()}
@@ -257,7 +273,9 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    if(film.src){film.currentTime=0;play()}else prepare(true)
  }
  function prepare(replay=false){
-   film.src="cine48.mp4"
+   const net=navigator.connection
+   const light=net?.saveData||net?.downlink<2.5||/2g|3g/.test(net?.effectiveType||'')
+   film.src=light?'light51.mp4':'cine48.mp4' 
    start.disabled=false
    if(replay)play()
  }
@@ -285,4 +303,4 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 </main><footer>NETZORO · MARGARITA, VE<a href="#estudio">Volver arriba</a></footer>
 </template>
 <div id="site" hidden></div>
-<script src="studio50.js"></script></body></html>
+<script src="studio51.js"></script></body></html>
