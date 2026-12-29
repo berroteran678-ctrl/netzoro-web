@@ -52,6 +52,10 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 #cargo .routes button{font-size:clamp(10px,3.15cqw,15px);padding-inline:clamp(6px,2cqw,16px)}
 @media(max-height:520px){.choices button{min-height:32px}.choices{bottom:1%}.foodTitle{top:2%;font-size:18px}#cargo .routes{top:1%}}
 @media(prefers-reduced-motion:reduce){#chill #burger,#burger i{transition:none}}
+#cargo #buque{position:absolute;inset:0;padding:0;object-fit:cover;object-position:61% center;pointer-events:none}
+#cargo.sailing .marine{opacity:0;pointer-events:none}
+#cargo.sailing #earth{pointer-events:none}
+#cargo .marine{transition:opacity .85s ease}
 </style><body>
 <div id="cinema" role="region" aria-label="Película de NETZORO">
 <button type="button" id="skipFilm">Saltar película<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 5-6 5M12 3v10"/></svg></button>
@@ -59,33 +63,12 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 <video id="film" playsinline webkit-playsinline preload="auto" aria-label="Más allá de la pantalla · NETZORO"></video>
 <button id="start"><span class="signature"><img src="firma.webp" width="156" height="134" alt=""><span>NETZORO</span></span><span class="invite">Toca para comenzar</span></button>
 </div>
-<audio id="score" preload="auto" src="daniela46.mp3" playsinline></audio>
+
 <button id="audio" hidden aria-label="Activar sonido"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="wave" d="M16 9l6 6m0-6-6 6"/></svg></button>
 <script>(()=>{
  const $=s=>document.querySelector(s),film=$('#film'),root=document.documentElement,cinema=$('#cinema'),audio=$('#audio'),start=$('#start')
  const ctx=$('#glow').getContext('2d')
  let mounted=false,ended=false,started=false,timer,fade,paint,muted=false
- const score=$('#score')
- let separate=true,attempt=0
- function stopScore(){attempt++;score.pause()}
- function useEmbedded(){
-   stopScore();film.playbackRate=1;separate=false;soundIcon()
- }
- function align(){
-   if(!separate||film.paused||score.paused||film.seeking||skipped||document.hidden||score.ended)return
-   const delta=score.currentTime-film.currentTime
-   const rate=Math.abs(delta)<.075?1:1+Math.max(-.06,Math.min(.06,delta*.27))
-   if(Math.abs(film.playbackRate-rate)>.005)film.playbackRate=rate
- }
- function startScore(){
-   if(!separate||skipped||document.hidden||score.ended||!score.paused)return
-   if(score.error){useEmbedded();return}
-   const id=++attempt
-   setTimeout(()=>{if(id===attempt&&!film.paused&&!document.hidden&&score.readyState<2)useEmbedded()},1500)
-   score.play().catch(()=>{if(id===attempt)useEmbedded()})
- }
- score.onerror=useEmbedded
- film.addEventListener('pause',stopScore)
  let engine,gain,source,buffer,bed=false
  history.scrollRestoration='manual'
  function unlock(){
@@ -159,7 +142,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    if(!window.buildStudio){addEventListener('load',release,{once:true});return}
    ended=true;cancelAnimationFrame(frame);clearTimeout(timer);clearInterval(paint)
    const closing=!skipped && !film.error && film.currentTime>film.duration-1.85
-   if(!closing){stopScore();film.pause()}
+   if(!closing){film.pause()}
    music(true)
    audio.hidden=false
    const site=$('#site')
@@ -177,7 +160,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    fade=setTimeout(()=>{cinema.hidden=true;film.pause();clearFlight()},flying?(innerWidth<=700?1900:1400):skipped?340:950)
  }
  function soundIcon(){
-   film.muted=separate||muted;score.muted=muted
+   film.muted=muted
    audio.setAttribute('aria-label',muted?'Activar sonido':'Silenciar')
    $('#wave').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')
  }
@@ -215,7 +198,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
  function fallback(){
    if(ended||document.hidden)return
    clearTimeout(timer)
-   started=false;stopScore();film.currentTime=0;score.currentTime=0
+   started=false;film.currentTime=0;
    music(false)
    resetOpening();audio.hidden=true
  }
@@ -229,43 +212,43 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    if(film.error){release();return}
    watch()
    soundIcon()
-   startScore()
+
    film.play().catch(fallback)
  }
  film.onplaying=()=>{
    if(skipped){film.pause();return}
    clearTimeout(timer);soundIcon()
-   align()
+
    if(!start.hidden&&!start.classList.contains('depart'))approach()
    clearInterval(paint)
    paint=setInterval(()=>{if(ctx&&film.readyState>=2)ctx.drawImage(film,0,0,40,64)},83)
  }
  film.onended=release
- film.onerror=release
+ film.onerror=()=>{if(!skipped)release()}
  film.onwaiting=watch
  film.ontimeupdate=()=>{
-   align()
+
    if(!started||ended)return
    if(!bed&&film.currentTime>film.duration-3.5)music(true)
    if(film.currentTime>film.duration-1.65)release()
  }
- audio.onclick=()=>{muted=!muted;soundIcon();if(!muted){unlock();if(!film.paused&&score.paused)startScore()}music(bed)}
+ audio.onclick=()=>{muted=!muted;soundIcon();if(!muted){unlock();}music(bed)}
  $('#skipFilm').onclick=()=>{
    if(ended||skipped)return
    skipped=true;started=true
    cinema.classList.add('skipped')
-   stopScore();film.pause();loading?.abort();soundIcon()
+   film.pause();film.removeAttribute("src");film.load();soundIcon()
    release()
    if(!muted)unlock()
  }
  start.onclick=()=>{if(started||ended)return;muted=false;soundIcon();if(film.src)play();else prepare(true);unlock()}
  document.addEventListener('visibilitychange',()=>{
    if(!started)return
-   if(document.hidden){clearTimeout(timer);stopScore();film.pause();engine?.suspend().catch(()=>{})}
+   if(document.hidden){clearTimeout(timer);film.pause();engine?.suspend().catch(()=>{})}
    else {unlock();if(!ended)play()}
  })
  window.revisit=()=>{
-   clearTimeout(fade);clearFlight();stopScore();separate=!score.error;score.currentTime=0;film.playbackRate=1
+   clearTimeout(fade);clearFlight();film.playbackRate=1
    unlock();music(false)
    $('#site').hidden=true;root.classList.add('screening')
    cinema.hidden=false;cinema.inert=false;cinema.classList.remove('exit')
@@ -273,31 +256,10 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    resetOpening();audio.hidden=true;soundIcon()
    if(film.src){film.currentTime=0;play()}else prepare(true)
  }
-let loading
- async function prepare(replay=false){
-   const msg=start.querySelector('.invite'),controller=new AbortController()
-   loading=controller
-   start.disabled=true;msg.textContent='Preparando película…'
-   let next=0,done=0,parts=[]
-   async function get(){
-     while(next<19&&!controller.signal.aborted){
-       const i=next++,r=await fetch('vida44/'+String(i).padStart(2,'0')+'.bin',{signal:controller.signal})
-       if(!r.ok)throw Error()
-       parts[i]=await r.arrayBuffer()
-       if(controller.signal.aborted)return
-       msg.textContent='Preparando película · '+Math.round(++done*100/19)+'%'
-     }
-   }
-   try{
-     await Promise.all(Array.from({length:5},get))
-     if(controller.signal.aborted)return
-     film.src=URL.createObjectURL(new Blob(parts,{type:'video/mp4'}))
-     msg.textContent='Toca para comenzar';start.disabled=false
-     if(replay&&!ended)play()
-   }catch(e){
-     if(controller.signal.aborted)return
-     controller.abort();msg.textContent='No cargó · Toca para reintentar';start.disabled=false
-   }
+ function prepare(replay=false){
+   film.src="cine48.mp4"
+   start.disabled=false
+   if(replay)play()
  }
  prepare()
 })()
@@ -308,19 +270,19 @@ let loading
 <div class="grid"><div id="sequence"><div class="screen">
 <article id="eko"><div class="stage"><div class="runway"><div class="word" aria-hidden="true">EKO</div><video class="walk front" muted playsinline preload="none" poster="carbon.webp" src="carbon.mp4" aria-hidden="true"></video><video class="walk " muted playsinline preload="none" poster="ivory.webp" src="ivory.mp4" aria-hidden="true"></video><video class="walk " muted playsinline preload="none" poster="coffee.webp" src="coffee.mp4" aria-hidden="true"></video></div><img src="negro.webp" alt="Franela EKO negra" id="shirt"><div class="tools" id="color"><button aria-pressed="true">Negro</button><button>Marfil</button><button>Café</button></div></div><small>Moda interactiva</small><h3>EKO</h3><p>Toca un color para ver la franela en el gancho y en movimiento.</p></article>
 <article id="itzo"><div class="stage white" role="group" aria-label="Pasarela de ITZO"><div class="runBar"><button id="prevRun" aria-label="Look anterior">←</button><span id="runLabel">02 / Negro</span><button id="nextRun" aria-label="Look siguiente">→</button></div></div><small>Pasarela digital</small><h3>ITZO</h3><p>Tres looks en movimiento. Toca las flechas para cambiar de prenda.</p></article>
-<div class="horizon" aria-hidden="true"></div><article class="wide" id="brisa"><small>Hotel conceptual</small><h3>Brisa</h3><p>Del mar a tu habitación. Elige el piso 2 y entra a la suite 204 para recorrerla por dentro.</p><div class="stage"><iframe title="Recorrido interactivo del hotel Brisa" loading="lazy" src="brisa/index.html?cine=18" allow="autoplay"></iframe></div></article>
+<div class="horizon" aria-hidden="true"></div><article class="wide" id="brisa"><small>Hotel conceptual</small><h3>Brisa</h3><p>Del mar a tu habitación. Elige el piso 2 y entra a la suite 204 para recorrerla por dentro.</p><div class="stage"><iframe title="Recorrido interactivo del hotel Brisa" loading="lazy" data-src="brisa/index.html?cine=18" allow="autoplay"></iframe></div></article>
 
 <article id="chill"><div class="stage"><div class="kitchen">
 <div class="foodTitle">CHILL <i>Margarita</i></div>
 <button id="burger" aria-label="Separar o juntar los ingredientes" aria-pressed="false"><i></i><i></i><i></i><i></i></button>
 <div class="choices" id="portions"><button aria-pressed="false">Sencilla</button><button aria-pressed="true">Doble</button><button id="explode" aria-pressed="false">Ver capas</button></div>
 </div></div><small>Restaurantes</small><h3>Chill Margarita</h3><p>Elige una sencilla o una doble. Toca la hamburguesa para descubrir sus ingredientes.</p></article>
-<article id="cargo"><div class="stage"><img alt="" src="embarque.webp"><div class="marine">
+<article id="cargo"><div class="stage"><img alt="" src="embarque.webp"><video id="buque" muted playsinline preload="none" aria-hidden="true"></video><div class="marine">
 <div class="routes choices"><button aria-pressed="true">Shanghái → La Guaira</button><button aria-pressed="false">Yantian → Puerto Cabello</button></div>
 <canvas id="earth" aria-label="Buques en rutas simuladas de China a Venezuela"></canvas>
-<div class="angles choices"><button>Origen</button><button aria-pressed="true">Ruta</button><button>Destino</button></div></div></div><small>Ruta simulada</small><h3>Sigue tu Embarque</h3><p>Sigue al buque desde China. Toca Destino para acercarte a la costa venezolana.</p></article></div></div></div></section>
+<div class="angles choices"><button>Origen</button><button aria-pressed="true">Ruta</button><button>Destino</button></div></div></div><small>Ruta simulada</small><h3>Sigue tu Embarque</h3><p>Sigue al buque desde China. Explora la ruta hasta la costa venezolana.</p></article></div></div></div></section>
 <section id="contacto"><small>Contacto   /   NETZORO</small><h2>¿Qué historia<br><em>quieres contar?</em></h2><p>Elige lo que te interesa para abrir la conversación con el equipo.</p><div id="topics" class="tools"><button aria-pressed="true">Catálogo</button><button>Recorrido</button><button>Software</button></div><a id="send" class="pill" href="https://wa.me/584148762790" target="_blank" rel="noopener">Escríbenos por WhatsApp</a></section>
 </main><footer>NETZORO · MARGARITA, VE<a href="#estudio">Volver arriba</a></footer>
 </template>
 <div id="site" hidden></div>
-<script src="studio47.js"></script></body></html>
+<script src="studio48.js"></script></body></html>
