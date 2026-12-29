@@ -13,6 +13,12 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 #skipFilm:focus-visible{outline:2px solid #ffba86;outline-offset:3px}
 #skipFilm:hover{background:#24170fec}
 #cinema.skipped{transition-duration:.32s}
+</style><style>
+#site .tracking .screen #itzo .white{background:linear-gradient(#ebc1a8,#f5ceb4 62%,#ecc1a7 82%,#f5d4bc)}
+#itzo canvas{position:absolute;left:50%;top:calc(50% - 24px);inset-inline-end:auto;bottom:auto;pointer-events:none;mask-image:linear-gradient(transparent,black 10% 94%,transparent)}
+.runBar{position:absolute;z-index:6;left:50%;bottom:10px;transform:translateX(-50%);display:flex;align-items:center;gap:8px;color:#372015;background:#fff6ecaa;border:1px solid #fff7ed99;border-radius:40px;backdrop-filter:blur(10px)}
+#itzo .runBar button{display:grid;place-items:center;width:46px;height:44px;cursor:pointer;color:inherit;background:none;font:22px Arial;border:0;touch-action:manipulation}
+#runLabel{min-width:118px;text-align:center;text-transform:uppercase;font:600 11px system-ui;letter-spacing:.11em}
 </style><body>
 <div id="cinema" role="region" aria-label="Película de NETZORO">
 <button type="button" id="skipFilm">Saltar película<svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l6 5-6 5M12 3v10"/></svg></button>
@@ -242,7 +248,7 @@ let loading
 <section id="proyectos"><small>Portafolio   /   Demos interactivas</small><h2>En tus <em>manos.</em></h2>
 <div class="grid"><div id="sequence"><div class="screen">
 <article id="eko"><div class="stage"><div class="runway"><div class="word" aria-hidden="true">EKO</div><video class="walk front" muted playsinline preload="none" poster="carbon.webp" src="carbon.mp4" aria-hidden="true"></video><video class="walk " muted playsinline preload="none" poster="ivory.webp" src="ivory.mp4" aria-hidden="true"></video><video class="walk " muted playsinline preload="none" poster="coffee.webp" src="coffee.mp4" aria-hidden="true"></video></div><img src="negro.webp" alt="Franela EKO negra" id="shirt"><div class="tools" id="color"><button aria-pressed="true">Negro</button><button>Marfil</button><button>Café</button></div></div><small>Moda interactiva</small><h3>EKO</h3><p>Toca un color para ver la franela en el gancho y en movimiento.</p></article>
-<article id="itzo"><div class="stage white"><video id="look" muted playsinline webkit-playsinline loop preload="auto" disablepictureinpicture poster="itzo-pase.webp" src="itzo-pase.mp4" aria-label="Pasarela digital del vestido naranja"></video></div><small>Pasarela digital</small><h3>ITZO</h3><p>Una pasarela para ver cómo se mueve la prenda. Sigue la caída de la tela en cada paso.</p></article>
+<article id="itzo"><div class="stage white" role="group" aria-label="Pasarela de ITZO"><div class="runBar"><button id="prevRun" aria-label="Look anterior">←</button><span id="runLabel">02 / Negro</span><button id="nextRun" aria-label="Look siguiente">→</button></div></div><small>Pasarela digital</small><h3>ITZO</h3><p>Tres looks en movimiento. Toca las flechas para cambiar de prenda.</p></article>
 <div class="horizon" aria-hidden="true"></div><article class="wide" id="brisa"><small>Hotel conceptual</small><h3>Brisa</h3><p>Del mar a tu habitación. Elige el piso 2 y entra a la suite 204 para recorrerla por dentro.</p><div class="stage"><iframe title="Recorrido interactivo del hotel Brisa" loading="lazy" src="brisa/index.html?cine=18" allow="autoplay"></iframe></div></article>
 
 <article id="chill"><div class="stage"><img alt="Hamburguesa de demostración" src="chill.webp"></div><small>Restaurantes</small><h3>Chill Margarita</h3><p>Arma tu pedido en el menú y envíalo por WhatsApp.</p></article>
@@ -251,4 +257,4 @@ let loading
 </main><footer>NETZORO · MARGARITA, VE<a href="#estudio">Volver arriba</a></footer>
 </template>
 <div id="site" hidden></div>
-<script src="studio.js?v=18"></script></body></html>
+<script src="studio45.js"></script></body></html>
