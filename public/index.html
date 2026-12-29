@@ -26,11 +26,35 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
 <video id="film" playsinline webkit-playsinline preload="auto" aria-label="Más allá de la pantalla · NETZORO"></video>
 <button id="start"><span class="signature"><img src="firma.webp" width="156" height="134" alt=""><span>NETZORO</span></span><span class="invite">Toca para comenzar</span></button>
 </div>
+<audio id="score" preload="auto" src="daniela46.mp3" playsinline></audio>
 <button id="audio" hidden aria-label="Activar sonido"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9v6h4l5 4V5L7 9Z"/><path id="wave" d="M16 9l6 6m0-6-6 6"/></svg></button>
 <script>(()=>{
  const $=s=>document.querySelector(s),film=$('#film'),root=document.documentElement,cinema=$('#cinema'),audio=$('#audio'),start=$('#start')
  const ctx=$('#glow').getContext('2d')
  let mounted=false,ended=false,started=false,timer,fade,paint,muted=false
+ const score=$('#score')
+ let separate=true,attempt=0
+ function stopScore(){attempt++;score.pause()}
+ function useEmbedded(){
+   stopScore();separate=false;soundIcon()
+ }
+ function align(){
+   if(!separate||film.paused||skipped||document.hidden||score.ended)return
+   if(score.seeking)return
+   if(score.readyState && Math.abs(score.currentTime-film.currentTime)>.16)score.currentTime=film.currentTime
+ }
+ function startScore(){
+   if(!separate||skipped||document.hidden||score.ended||!score.paused)return
+   if(score.error){useEmbedded();return}
+   const id=++attempt
+   setTimeout(()=>{if(id===attempt&&!film.paused&&!document.hidden&&score.readyState<2)useEmbedded()},1300)
+   if(score.readyState&&!score.seeking&&Math.abs(score.currentTime-film.currentTime)>.08)score.currentTime=film.currentTime
+   score.play().then(()=>{if(id===attempt)align()}).catch(()=>{if(id===attempt)useEmbedded()})
+ }
+ score.onerror=useEmbedded
+ film.addEventListener('pause',stopScore)
+ film.addEventListener('seeking',()=>{if(separate&&film.currentTime>0.5&&Math.abs(score.currentTime-film.currentTime)>1)useEmbedded();else stopScore()})
+ film.addEventListener('seeked',()=>{if(!film.paused)startScore()})
  let engine,gain,source,buffer,bed=false
  history.scrollRestoration='manual'
  function unlock(){
@@ -104,7 +128,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    if(!window.buildStudio){addEventListener('load',release,{once:true});return}
    ended=true;cancelAnimationFrame(frame);clearTimeout(timer);clearInterval(paint)
    const closing=!skipped && !film.error && film.currentTime>film.duration-1.85
-   if(!closing)film.pause()
+   if(!closing){stopScore();film.pause()}
    music(true)
    audio.hidden=false
    const site=$('#site')
@@ -122,7 +146,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    fade=setTimeout(()=>{cinema.hidden=true;film.pause();clearFlight()},flying?(innerWidth<=700?1900:1400):skipped?340:950)
  }
  function soundIcon(){
-   film.muted=muted
+   film.muted=separate||muted;score.muted=muted
    audio.setAttribute('aria-label',muted?'Activar sonido':'Silenciar')
    $('#wave').setAttribute('d',muted?'M16 9l6 6m0-6-6 6':'M16 8q4 4 0 8m3-11q7 7 0 14')
  }
@@ -160,7 +184,7 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
  function fallback(){
    if(ended||document.hidden)return
    clearTimeout(timer)
-   started=false
+   started=false;stopScore()
    music(false)
    resetOpening();audio.hidden=true
  }
@@ -173,40 +197,44 @@ main{height:650svh}section,#intro,#dust,canvas,.art,.art img,#light{position:fix
    started=true
    if(film.error){release();return}
    watch()
+   soundIcon()
+   startScore()
    film.play().catch(fallback)
  }
  film.onplaying=()=>{
    if(skipped){film.pause();return}
    clearTimeout(timer);soundIcon()
+   if(score.paused)startScore();else align()
    if(!start.hidden&&!start.classList.contains('depart'))approach()
    clearInterval(paint)
    paint=setInterval(()=>{if(ctx&&film.readyState>=2)ctx.drawImage(film,0,0,40,64)},83)
  }
  film.onended=release
  film.onerror=release
- film.onwaiting=watch
+ film.onwaiting=()=>{stopScore();watch()}
  film.ontimeupdate=()=>{
+   align()
    if(!started||ended)return
    if(!bed&&film.currentTime>film.duration-3.5)music(true)
    if(film.currentTime>film.duration-1.65)release()
  }
- audio.onclick=()=>{muted=!muted;soundIcon();if(!muted)unlock();music(bed)}
+ audio.onclick=()=>{muted=!muted;soundIcon();if(!muted){unlock();if(!film.paused&&score.paused)startScore()}music(bed)}
  $('#skipFilm').onclick=()=>{
    if(ended||skipped)return
    skipped=true;started=true
    cinema.classList.add('skipped')
-   film.pause();loading?.abort();soundIcon()
+   stopScore();film.pause();loading?.abort();soundIcon()
    release()
    if(!muted)unlock()
  }
- start.onclick=()=>{if(started||ended)return;unlock();soundIcon();if(film.src)play();else prepare(true)}
+ start.onclick=()=>{if(started||ended)return;muted=false;soundIcon();if(film.src)play();else prepare(true);unlock()}
  document.addEventListener('visibilitychange',()=>{
    if(!started)return
-   if(document.hidden){clearTimeout(timer);film.pause();engine?.suspend().catch(()=>{})}
+   if(document.hidden){clearTimeout(timer);stopScore();film.pause();engine?.suspend().catch(()=>{})}
    else {unlock();if(!ended)play()}
  })
  window.revisit=()=>{
-   clearTimeout(fade);clearFlight()
+   clearTimeout(fade);clearFlight();stopScore();separate=!score.error;score.currentTime=0
    unlock();music(false)
    $('#site').hidden=true;root.classList.add('screening')
    cinema.hidden=false;cinema.inert=false;cinema.classList.remove('exit')
