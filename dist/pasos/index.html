@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123629">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>Paseo a pie · Recorrido 360° en 8K · NETZORO</title>
+<script>
+const view=Number(new URLSearchParams(location.search).get('p'))
+const pre=document.createElement('link')
+pre.rel='preload';pre.as='image';pre.fetchPriority='high'
+pre.href='../jardin/base-'+(view>=1&&view<=5&&Number.isInteger(view)?view:1)+'.jpg'
+document.head.append(pre)
+</script>
+<link rel="stylesheet" href="estilo.css">
+<script src="paseo.js" defer></script>
+</head>
+<body>
+<main aria-label="Recorrido panorámico de la terraza">
+ <canvas aria-label="Gira la vista arrastrando, con las flechas o con el teclado. Usa más y menos para ampliar y reducir." tabindex="0"></canvas>
+ <div id="sombra"></div>
+ <div id="lugares" aria-label="Puntos de la panorámica"></div>
+ <header>
+  <div class="marca">
+   <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="8"/><path d="M18 2v4m0 24v4M2 18h4m24 0h4M6.7 6.7l3 3m16.6 16.6 3 3m0-22.6-3 3m-16.6 16.6-3 3"/></svg>
+   NETZORO
+  </div>
+  <div class="botonera">
+   <button id="mapa" class="vidrio" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><path d="M2 5.2 8.5 3l7 2.4L22 3v15.7l-6.5 2.2-7-2.3L2 21zM8.5 3v15.6M15.5 5.4v15.5"/></svg>Mapa</button>
+   <button id="brisa" hidden class="vidrio redondo" aria-label="Pausar el agua y las palmeras">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M7 4 Q6 3.5 6 5 L6 19 Q6 20.5 7 20 L20 12.8 Q21 12 20 11.2Z"/><path class="pause" d="M5.7 5H10v14H5.7zM14 5h4.3v14H14z"/></svg>
+   </button>
+   <button id="centrar" class="vidrio redondo" aria-label="Centrar la vista" title="Centrar la vista"><svg viewBox="0 0 24 24"><path d="M4 4v6h6M4 10a8.25 8.25 0 1 1 .5 6"/></svg></button>
+  </div>
+ </header>
+ <div class="pie">
+  <section aria-live="polite" aria-atomic="true">
+   <div class="indice"><span id="num">01</span><div id="linea"><i></i></div><span id="total">05</span><span id="calidad">2K</span></div>
+   <h1>La terraza</h1>
+  </section>
+  <nav aria-label="Cambiar de posición">
+   <button id="prev" class="vidrio redondo" aria-label="Punto anterior"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+   <button id="next" class="claro redondo" aria-label="Punto siguiente"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </nav>
+  <div class="ayuda">
+   <svg viewBox="0 0 32 21"><path d="M10 15c-5-1-8-2.8-8-5C2 6.4 8.3 4 16 4s14 2.4 14 6-6.3 6-14 6h-2m4-4-4 4 4 4"/></svg>
+   <p>Arrastra para mirar. Toca un punto para caminar.</p>
+  </div>
+ </div>
+ <button id="llegar" hidden class="vidrio">Saltar recorrido <svg viewBox="0 0 24 24"><path d="M4 12h14m-6-6 6 6-6 6M21 6v12"/></svg></button>
+ <output id="estado" hidden></output>
+ <div id="inicio">
+  <div class="marca"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="8"/><path d="M18 2v4m0 24v4M2 18h4m24 0h4M6.7 6.7l3 3m16.6 16.6 3 3m0-22.6-3 3m-16.6 16.6-3 3"/></svg>NETZORO</div>
+  <p role="status">Abriendo la terraza…</p>
+  <a id="alternativa" href="?modo=ligero">Abrir la versión ligera</a>
+  <button class="claro" id="intentar" hidden>Reintentar</button>
+ </div>
+</main>
+<dialog aria-labelledby="tituloMapa">
+ <div class="titulo"><div><small>RECORRIDO 360°</small><h2 id="tituloMapa">Elige tu destino</h2></div>
+  <button id="cerrar" aria-label="Cerrar mapa" class="redondo"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+ </div>
+ <div id="plano">
+  <img loading="lazy" src="../jardin/plano.jpg" alt="Vista superior de la piscina, las tumbonas y la terraza">
+  <svg id="ruta" viewBox="0 0 400 500" aria-hidden="true"><path/></svg>
+ </div>
+ <div class="aqui"><i></i><span id="actual"></span></div>
+</dialog>
+</body>
+</html>
